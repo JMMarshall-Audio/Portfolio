@@ -3272,7 +3272,7 @@
                     throw new Error('This viewer needs a secure (https) connection.');
                 }
                 const passphrase = await getKey();
-                const res = await fetch(url);
+                const res = await fetch(url, { cache: 'no-store' });
                 if (!res.ok) throw new Error('Could not fetch the file (HTTP ' + res.status + ').');
                 const bytes = new Uint8Array(await res.arrayBuffer());
                 if (bytes.length < 38) throw new Error('File is too small to be a protected bundle.');
