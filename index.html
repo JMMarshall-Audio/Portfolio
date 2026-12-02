@@ -3194,6 +3194,7 @@
 
             let blobUrl = null;      // revoked on close
             let lastTrigger = null;  // focus restored here on close
+            let openToken = 0;       // invalidates a render that finishes after close
 
             // --- PDF.js, lazy-loaded ONLY when a PDF is opened (self-hosted
             //     assets/pdfjs/pdf.min.mjs, same pattern as hls.min.js). Rendering to
@@ -3321,24 +3322,42 @@
                     const wrap = document.createElement('div');
                     wrap.className = 'pv-pdf';
                     node = wrap;
-                    loadPdfJs()
-                        .then((pdfjs) => renderPdfPages(pdfjs, plain, wrap))
-                        .catch(() => {
-                            // PDF.js couldn't load → fall back to the native
-                            // inline viewer (real browsers render blob PDFs
-                            // fine; #toolbar=0 hides its download button on
-                            // Chromium).
+                    contentEl.appendChild(node);
+                    return new Promise((resolve) => {
+                        let settled = false;
+                        const fallback = () => {
+                            if (settled) return;
+                            settled = true;
+                            clearTimeout(timer);
+                            if (!wrap.isConnected) { resolve(); return; }
+                            // PDF.js took too long (or failed): fall back to the
+                            // native inline viewer. Real browsers render blob
+                            // PDFs; #toolbar=0 hides the download button on
+                            // Chromium.
                             const f = document.createElement('iframe');
                             f.title = nameEl.textContent || 'Protected document';
                             f.src = blobUrl + '#toolbar=0&navpanes=0';
                             wrap.replaceWith(f);
-                        });
+                            resolve();
+                        };
+                        const timer = setTimeout(fallback, 20000);
+                        loadPdfJs()
+                            .then((pdfjs) => renderPdfPages(pdfjs, plain, wrap))
+                            .then(() => {
+                                if (settled) return;
+                                settled = true;
+                                clearTimeout(timer);
+                                resolve();
+                            })
+                            .catch(fallback);
+                    });
                 } else { // anything else the browser can render inline
                     node = document.createElement('iframe');
                     node.title = nameEl.textContent || 'Protected document';
                     node.src = blobUrl;
                 }
                 contentEl.appendChild(node);
+                return Promise.resolve();
             }
 
             async function open(url, opts) {
@@ -3353,21 +3372,24 @@
                 lastTrigger = document.activeElement;
                 if (!overlay.hidden) { return; } // a file is already open — ignore re-entry
                 overlay.hidden = false;
+                const token = ++openToken;
                 if (window.__pvSyncScrollLock) window.__pvSyncScrollLock(); else document.body.style.overflow = 'hidden';
                 contentEl.textContent = '';
                 showStatus('FETCHING + DECRYPTING FILE…', false);
                 closeBtn.focus();
                 try {
                     const plain = await decryptBundle(url);
-                    render(plain, mime, kind);
-                    hideStatus();
+                    if (kind === 'pdf') showStatus('RENDERING PROTECTED DOCUMENT…', false);
+                    await render(plain, mime, kind);
+                    if (token === openToken) hideStatus();
                 } catch (err) {
                     const detail = (err && err.message) || (err && err.name) || 'unknown error';
-                    showStatus('COULD NOT OPEN — ' + detail, true);
+                    if (token === openToken) showStatus('COULD NOT OPEN — ' + detail, true);
                 }
             }
 
             function close() {
+                openToken++;
                 contentEl.querySelectorAll('video, audio').forEach(m => { try { m.pause(); } catch (e) {} });
                 contentEl.textContent = '';
                 if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
