@@ -54,6 +54,19 @@
             background-color: #0c0c0b;
         }
 
+        /* ---------- Primary navigation ----------
+           V-1.3.4: "Education & Qualifications" is a longer label than the
+           old "Education", so the full nav row only appears once there is
+           room for it (>=1024px). Tablets use the compact menu instead of
+           letting the links collide with the wordmark. */
+        .site-nav-desktop { display: none; }
+        .site-nav-toggle { display: inline-flex; }
+        @media (min-width: 1024px) {
+            .site-nav-desktop { display: flex; }
+            .site-nav-toggle { display: none; }
+            .site-nav-mobile { display: none; }
+        }
+
         /* ---------- Fullscreen video + ambient fill ----------
            Fullscreen targets a wrapper shell, not the <video> itself. Inside
            it the reel uses object-fit: contain so the frame is NEVER cropped
@@ -962,16 +975,16 @@
         <div class="container mx-auto px-6 py-3">
             <div class="flex justify-between items-center">
                 <div class="font-display text-2xl tracking-wide text-tape-cream">JOSEPH <span class="text-vu-amber">MARSHALL</span></div>
-                <ul class="hidden md:flex space-x-8 font-mono text-xs uppercase tracking-widest">
+                <ul class="site-nav-desktop space-x-8 font-mono text-xs uppercase tracking-widest">
                     <li><a href="#home" class="hover:text-vu-amber transition">Home</a></li>
                     <li><a href="#about" class="hover:text-vu-amber transition">About</a></li>
                     <li><a href="#work" class="hover:text-vu-amber transition">Work</a></li>
                     <li><a href="#skills" class="hover:text-vu-amber transition">Skills</a></li>
                     <li><a href="#references" class="hover:text-vu-amber transition">References</a></li>
-                    <li><a href="#education" class="hover:text-vu-amber transition">Education</a></li>
+                    <li><a href="#education" class="hover:text-vu-amber transition">Education &amp; Qualifications</a></li>
                     <li><a href="#contact" class="hover:text-vu-amber transition">Contact</a></li>
                 </ul>
-                <button id="mobileMenuBtn" class="md:hidden text-tape-cream p-2 -m-2" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobileMenu">
+                <button id="mobileMenuBtn" class="site-nav-toggle text-tape-cream p-2 -m-2" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobileMenu">
                     <span class="hamburger" aria-hidden="true">
                         <span class="bar-top"></span>
                         <span class="mid-a"></span>
@@ -980,13 +993,13 @@
                     </span>
                 </button>
             </div>
-            <div id="mobileMenu" class="hidden md:hidden mt-4 space-y-1 font-mono text-sm uppercase tracking-widest">
+            <div id="mobileMenu" class="hidden site-nav-mobile mt-4 space-y-1 font-mono text-sm uppercase tracking-widest">
                 <a href="#home" class="block py-2 hover:text-vu-amber">Home</a>
                 <a href="#about" class="block py-2 hover:text-vu-amber">About</a>
                 <a href="#work" class="block py-2 hover:text-vu-amber">Work</a>
                 <a href="#skills" class="block py-2 hover:text-vu-amber">Skills</a>
                 <a href="#references" class="block py-2 hover:text-vu-amber">References</a>
-                <a href="#education" class="block py-2 hover:text-vu-amber">Education</a>
+                <a href="#education" class="block py-2 hover:text-vu-amber">Education &amp; Qualifications</a>
                 <a href="#contact" class="block py-2 hover:text-vu-amber">Contact</a>
             </div>
         </div>
@@ -1925,7 +1938,7 @@
     </div>
 </section>
 
-    <!-- ============ EDUCATION ============ -->
+    <!-- ============ EDUCATION & QUALIFICATIONS ============ -->
     <section id="education" class="py-24 bg-reel-card/30">
         <div class="container mx-auto px-6">
 
@@ -1936,7 +1949,7 @@
                     <path d="M0,18 H40 V6 H80 V18 H120 V6 H160 V18 H200 V6 H240 V18 H280 V6 H320 V18 H360 V6 H400 V18"
                         fill="none" stroke="#e8a33d" stroke-width="3" stroke-linecap="square" vector-effect="non-scaling-stroke"/>
                 </svg>
-                <h2 class="font-display text-2xl sm:text-3xl md:text-4xl tracking-wide whitespace-nowrap">EDUCATION</h2>
+                <h2 class="font-display text-xl sm:text-3xl md:text-4xl tracking-wide whitespace-nowrap">EDUCATION &amp; QUALIFICATIONS</h2>
             </div>
 
             <div class="max-w-4xl mx-auto space-y-6">
@@ -1973,6 +1986,48 @@
                     <div class="mt-4 text-center">
                         <button type="button" data-protected="certification.pdf.enc"
                             data-protected-name="certification.pdf" data-protected-kind="pdf"
+                            class="px-8 py-3 btn-outline rounded-none">View Certification</button>
+                    </div>
+                </div>
+
+                <div class="sprocket-card p-6">
+                    <div class="flex flex-wrap justify-between items-start gap-2 mb-4">
+                        <div>
+                            <h3 class="font-semibold text-vu-amber">Video Production Skills Bootcamp</h3>
+                            <p class="text-tape-cream-dim text-sm">All Spring Media</p>
+                        </div>
+                        <span class="font-mono text-xs text-tape-cream-dim whitespace-nowrap">November 2026</span>
+                    </div>
+                    <p class="font-mono text-xs text-tape-cream-dim mb-4">Classification: Certificate of Completion</p>
+                    <p class="text-tape-cream-dim text-sm leading-relaxed mb-5">
+                        An intensive, practical 70-hour video production training programme delivered by
+                        All Spring Media, combining industry-focused teaching with hands-on experience
+                        across the video production process. The bootcamp covered interpreting a client
+                        brief, planning and budgeting a shoot, and working with professional camera,
+                        lighting and sound equipment. Editing and post-production were also covered,
+                        providing an understanding of the full production process — from initial idea
+                        through to presenting finished content to a client — and the collaborative
+                        requirements of working within the screen industries.
+                    </p>
+                    <p class="font-mono text-xs uppercase tracking-widest text-vu-amber mb-3">Highlights</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1.5 border border-reel-border text-sm">Video Production &amp; Camera Operation</span>
+                        <span class="px-3 py-1.5 border border-reel-border text-sm">Production Planning &amp; Preparation</span>
+                        <span class="px-3 py-1.5 border border-reel-border text-sm">Practical Filming &amp; Production Techniques</span>
+                        <span class="px-3 py-1.5 border border-reel-border text-sm">Professional Camera, Lighting &amp; Sound Equipment</span>
+                        <span class="px-3 py-1.5 border border-reel-border text-sm">Editing &amp; Post-Production</span>
+                        <span class="px-3 py-1.5 border border-reel-border text-sm">Screen Industry Workflows &amp; Collaboration</span>
+                    </div>
+                    <!-- Certification — opens the in-site protected viewer.
+                         The certificate ships ENCRYPTED as
+                         video-production-bootcamp-certification.pdf.enc
+                         (JMPROT01, same key/format as certification.pdf.enc);
+                         the plain PDF is never published, so it can only be
+                         read through this page. -->
+                    <div class="mt-4 text-center">
+                        <button type="button" data-protected="video-production-bootcamp-certification.pdf.enc"
+                            data-protected-name="Video Production Skills Bootcamp Certificate.pdf"
+                            data-protected-kind="pdf"
                             class="px-8 py-3 btn-outline rounded-none">View Certification</button>
                     </div>
                 </div>
