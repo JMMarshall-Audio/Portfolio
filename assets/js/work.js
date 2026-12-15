@@ -186,7 +186,7 @@
         return (
             '<article class="sprocket-card overflow-hidden card-hover showcase-card" data-category="' + cat.slug + '">' +
                 '<div class="sprocket-strip"></div>' +
-                '<div class="' + (tall ? "w-full py-10" : "aspect-video w-full") + ' bg-stage-black border-y border-reel-border flex flex-col items-center justify-center gap-2 text-tape-cream-dim">' +
+                '<div class="' + (tall ? "w-full py-10" : "aspect-video w-full") + ' showcase-media bg-stage-black border-y border-reel-border flex flex-col items-center justify-center gap-2 text-tape-cream-dim">' +
                     (p.media === "audio" && WAVEFORMS[p.id] ? waveformCard(WAVEFORMS[p.id]) :
                         '<i class="fas ' + (p.media === "video" ? "fa-clapperboard" : "fa-compact-disc") + ' text-3xl"></i>') +
                     '<a class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim hover:text-vu-amber hover:underline" href="' + href + '" ' + (isDraft ? 'title="Draft preview — local only"' : '') + '>' + (p.media === "video" ? "Watch" : "Listen") + '</a>' +
@@ -198,9 +198,9 @@
                     (isDraft ? '<span class="inline-block px-2 py-0.5 ml-1 text-xs font-mono border border-vu-amber/50 text-vu-amber" style="color:#e8a33d!important">DRAFT</span>' : '') +
                     '<h3 class="text-lg font-semibold mb-2">' + p.title + '</h3>' +
                     '<p class="text-tape-cream-dim text-sm mb-4">' + p.teaser + '</p>' +
-                    '<a class="font-mono text-xs uppercase tracking-widest text-vu-amber hover:underline" href="' + href + '" ' +
+                    '<a class="card-cta font-mono text-xs uppercase tracking-widest text-vu-amber hover:underline" href="' + href + '" ' +
                         (isDraft ? 'title="Draft preview — local only"' : '') + '>' +
-                        (isDraft ? "Preview draft (local) →" : "View project →") + '</a>' +
+                        (isDraft ? "Preview draft (local) " : "View project ") + '<span class="cta-arrow" aria-hidden="true">→</span></a>' +
                 '</div>' +
             '</article>'
         );
