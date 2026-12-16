@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<!--
+    JOSEPH MARSHALL — Work Project Page: Kerbal Space Programme — Full Mixes
+    Companion page to index.html — same design system (stage-black ground,
+    vu-amber accents, Bebas Neue / Inter / IBM Plex Mono, tape/slate theming).
+
+    Full-track player for the three full mixes.
+
+    Live delivery (same pattern as the Affection mixes): each track is an
+    encrypted JMPROT01 (AES-256-GCM) bundle on Cloudflare R2 under ksp/v1/
+    (ksp-title.wav.enc, ksp-title.mp3.enc, ...). The page fetches the bundle
+    and the key from the Worker key service, decrypts in memory and plays a
+    RAM-only blob URL. No plain audio file is published.
+
+    Localhost-only test fallback: on http://localhost / 127.0.0.1 the page
+    reads local test bundles and a local test key from the git-ignored folder
+    ../local-audio/ksp/local-test/. The live site never uses that path.
+
+    WAV is the default showcase format on fast connections. On a slow or
+    mobile connection the player picks the lower-quality 320 kbps MP3 and
+    says so in a visible line, with a per-track switch back to the WAV.
+    All three WAVs are 48 kHz / 24-bit stereo, as bounced in Logic Pro.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="color-scheme" content="dark">
+    <title>Kerbal Space Programme — Full Mixes · Joseph Marshall</title>
+    <meta name="description" content="Three full mixes from the Kerbal Space Programme score by Joseph Marshall, presented as bounced in 48 kHz 24-bit stereo WAV with a 320 kbps MP3 option for slow or mobile connections.">
+    <meta property="og:title" content="Kerbal Space Programme — Full Mixes · Joseph Marshall">
+    <meta property="og:description" content="Three full mixes from the Kerbal Space Programme score, presented as bounced in WAV with a lower-quality MP3 option for slow connections.">
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230c0c0b'/%3E%3Cpath d='M8 34h7l5-14 7 26 6-20 4 8h19' stroke='%23e8a33d' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <link rel="stylesheet" href="../assets/css/tailwind.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* ---------- Base (matches main site) ---------- */
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0c0c0b;
+        }
+        .project-hero {
+            min-height: 60vh;
+            min-height: 60svh;
+            padding-top: 10rem;
+        }
+        .slate-stripe {
+            background: repeating-linear-gradient(-35deg, #ede6d6 0px, #ede6d6 22px, #17160f 22px, #17160f 44px);
+            height: 10px;
+        }
+        .slate-header { border: 1px solid #2b2925; background: #141310; }
+        .hairline { height: 1px; background: #2b2925; }
+        .grain-overlay {
+            position: fixed; inset: 0; z-index: 999; pointer-events: none;
+            opacity: 0.05; mix-blend-mode: overlay;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        .sprocket-card {
+            position: relative;
+            background: #161513;
+            border: 1px solid #2b2925;
+            overflow-wrap: break-word;
+        }
+        .sprocket-strip {
+            width: 100%; height: 14px;
+            background-image: radial-gradient(circle, #0c0c0b 3.5px, transparent 3.6px);
+            background-size: 22px 14px; background-position: 11px center;
+            background-color: #201e1a; background-repeat: repeat-x;
+        }
+        .journal-card { border-left: 3px solid #e8a33d; }
+        .btn-amber { background: #e8a33d; color: #0c0c0b; font-weight: 600; transition: all 0.2s ease; }
+        .btn-amber:hover { box-shadow: 0 0 0 2px #e8a33d, 0 0 22px rgba(232,163,61,0.4); transform: translateY(-1px); }
+        .btn-outline { border: 2px solid #e8a33d; color: #e8a33d; transition: all 0.2s ease; }
+        .btn-outline:hover { background: #e8a33d; color: #0c0c0b; transform: translateY(-1px); }
+        .text-tape-cream { color: #ede6d6 !important; }
+        .text-tape-cream-dim { color: #a8a294 !important; }
+        .text-vu-amber { color: #e8a33d !important; }
+        .rec-dot {
+            display: inline-block; width: 9px; height: 9px; border-radius: 9999px;
+            background: #e8a33d; box-shadow: 0 0 8px 1px rgba(232,163,61,0.55); flex-shrink: 0;
+        }
+        .ksp-music-hero-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 8.4vw, 6.25rem);
+            line-height: 0.95;
+            letter-spacing: 0.02em;
+            margin-bottom: 1rem;
+        }
+        .visually-hidden {
+            position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+        }
+        .tap-expand { position: relative; }
+        .tap-expand::after { content: ""; position: absolute; inset: -8px; }
+        a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #e8a33d; outline-offset: 3px; }
+        .skip-link:focus { top: 12px !important; }
+
+        /* ---------- Section header ---------- */
+        .section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+        .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(1.65rem, 4vw, 2.25rem); letter-spacing: 0.03em; line-height: 1; margin: 0; }
+        .mixes-intro { color: #a8a294; font-size: 0.9rem; line-height: 1.65; max-width: 46rem; margin: 0 0 1.5rem; }
+        .mixes-intro strong { color: #ede6d6; font-weight: 600; }
+
+        /* ---------- About-the-format note ---------- */
+        .bounce-note {
+            display: flex; gap: 0.85rem; align-items: flex-start;
+            background: #141310; border: 1px solid #2b2925; border-left: 3px solid #e8a33d;
+            padding: 1rem 1.15rem; margin-bottom: 1.5rem;
+        }
+        .bounce-note .note-mark {
+            flex-shrink: 0; margin-top: 0.15rem; color: #e8a33d; font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+        }
+        .bounce-note p { margin: 0; color: #a8a294; font-size: 0.86rem; line-height: 1.6; }
+        .bounce-note strong { color: #ede6d6; font-weight: 600; }
+
+        /* ---------- Player deck ---------- */
+        .player-deck {
+            background: #0c0c0b; border: 1px solid #2b2925; padding: 1.15rem;
+        }
+        @media (min-width: 640px) { .player-deck { padding: 1.6rem; } }
+        .now-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; margin-bottom: 0.5rem; }
+        .now-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.16em; color: #a8a294; }
+        .format-badge {
+            display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem;
+            text-transform: uppercase; letter-spacing: 0.1em; padding: 0.25rem 0.55rem;
+            border: 1px solid #8a6a34; color: #ede6d6; background: rgba(232,163,61,0.08);
+        }
+        .format-badge.is-mp3 { border-color: #e8a33d; background: #e8a33d; color: #0c0c0b; font-weight: 600; }
+        .now-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2rem, 5vw, 2.75rem); letter-spacing: 0.03em; line-height: 1; margin: 0 0 0.72rem; color: #ede6d6; }
+        .format-notice {
+            margin: 0 0 1rem; padding: 0.65rem 0.85rem; font-size: 0.83rem; line-height: 1.55;
+            color: #ede6d6; background: rgba(232,163,61,0.07); border-left: 3px solid #e8a33d;
+        }
+        .format-notice.is-wav { background: rgba(237,230,214,0.04); border-left-color: #8a6a34; color: #ede6d6; }
+        .format-notice strong { color: #e8a33d; font-weight: 600; }
+        .transport { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+        .play-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+            min-width: 7.25rem; min-height: 2.75rem; padding: 0.7rem 1.15rem;
+            background: #e8a33d; color: #0c0c0b; border: 1px solid #e8a33d;
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.13em; cursor: pointer; transition: all 0.2s ease;
+        }
+        .play-btn:hover { box-shadow: 0 0 0 2px #e8a33d, 0 0 18px rgba(232,163,61,0.32); }
+        .play-btn svg { width: 13px; height: 13px; fill: currentColor; flex-shrink: 0; }
+        .seek-wrap { flex: 1 1 14rem; min-width: 0; }
+        .seek-row { display: flex; align-items: center; gap: 0.7rem; }
+        .time-display {
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.82rem; color: #ede6d6;
+            font-variant-numeric: tabular-nums; letter-spacing: 0.04em; white-space: nowrap;
+        }
+        .time-total { color: #a8a294; }
+        .time-sep { color: #8a6a34; margin: 0 0.2rem; }
+        input[type="range"].seek {
+            -webkit-appearance: none; appearance: none; width: 100%; height: 28px;
+            background: transparent; cursor: pointer; margin: 0; display: block;
+        }
+        input[type="range"].seek::-webkit-slider-runnable-track {
+            height: 6px; background: #2b2925; border: 1px solid #3a362f;
+        }
+        input[type="range"].seek::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin-top: -6px;
+            background: #e8a33d; border: 1px solid #0c0c0b; border-radius: 0;
+        }
+        input[type="range"].seek::-moz-range-track { height: 6px; background: #2b2925; border: 1px solid #3a362f; }
+        input[type="range"].seek::-moz-range-thumb { width: 16px; height: 16px; background: #e8a33d; border: 1px solid #0c0c0b; border-radius: 0; }
+        input[type="range"].seek:focus-visible { outline: 2px solid #e8a33d; outline-offset: 3px; }
+        .deck-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 1rem; }
+        .format-switch {
+            background: transparent; min-height: 2.4rem; padding: 0.5rem 0.9rem;
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; text-transform: uppercase;
+            letter-spacing: 0.09em; cursor: pointer; line-height: 1.2;
+        }
+        .deck-hint { font-family: 'IBM Plex Mono', monospace; font-size: 0.64rem; letter-spacing: 0.05em; color: #a8a294; line-height: 1.5; }
+        .player-error { margin: 0.9rem 0 0; padding: 0.65rem 0.85rem; border-left: 3px solid #c1272d; background: rgba(193,39,45,0.12); color: #ede6d6; font-size: 0.83rem; line-height: 1.5; }
+        #kspAudio { display: none; }
+
+        /* ---------- Track list ---------- */
+        .track-list { list-style: none; padding: 0; margin: 1.6rem 0 0; }
+        .track-row {
+            display: grid; grid-template-columns: 2.25rem minmax(0, 1fr);
+            gap: 0.35rem 0.4rem; align-items: start;
+            padding: 1rem 0.6rem; border-top: 1px solid #2b2925;
+            transition: background-color 0.2s ease;
+        }
+        .track-row:last-child { border-bottom: 1px solid #2b2925; }
+        .track-row.is-active { background: rgba(232,163,61,0.055); }
+        .track-num { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: #e8a33d; padding-top: 0.25rem; letter-spacing: 0.08em; }
+        .track-info { min-width: 0; }
+        .track-title { margin: 0 0 0.25rem; font-size: 1.02rem; font-weight: 600; color: #ede6d6; line-height: 1.3; }
+        .track-meta { margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; letter-spacing: 0.04em; color: #a8a294; line-height: 1.5; }
+        .track-dur { color: #ede6d6; }
+        .track-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.45rem; padding-left: 2.65rem; }
+        @media (min-width: 760px) {
+            .track-row { grid-template-columns: 2.25rem minmax(0, 1fr) auto; align-items: center; padding: 1.1rem 0.75rem; }
+            .track-actions { grid-column: auto; margin-top: 0; padding-left: 0; justify-content: flex-end; }
+        }
+        .row-play {
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+            min-height: 2.35rem; min-width: 4.7rem; padding: 0.45rem 0.8rem;
+            background: transparent; border: 1px solid #8a6a34; color: #ede6d6;
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.66rem; text-transform: uppercase;
+            letter-spacing: 0.1em; cursor: pointer; transition: all 0.2s ease;
+        }
+        .row-play:hover { border-color: #e8a33d; color: #e8a33d; }
+        .track-row.is-active .row-play { border-color: #e8a33d; color: #e8a33d; }
+        .track-row.is-active .row-play.is-playing { background: #e8a33d; color: #0c0c0b; }
+        .format-group { display: inline-flex; border: 1px solid #2b2925; background: #0c0c0b; }
+        .fmt-btn {
+            background: transparent; border: 0; min-height: 2.35rem; padding: 0.45rem 0.65rem;
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.61rem; text-transform: uppercase;
+            letter-spacing: 0.05em; color: #a8a294; cursor: pointer; transition: all 0.2s ease; line-height: 1.25;
+        }
+        .fmt-btn + .fmt-btn { border-left: 1px solid #2b2925; }
+        .fmt-btn:hover { color: #ede6d6; }
+        .fmt-btn[aria-pressed="true"] { background: #e8a33d; color: #0c0c0b; font-weight: 600; }
+        .fmt-btn[data-fmt="mp3"][aria-pressed="true"] { background: #8a6a34; color: #0c0c0b; }
+        .player-foot { margin: 1.25rem 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 0.63rem; letter-spacing: 0.04em; color: #a8a294; line-height: 1.65; }
+        .player-foot a { color: #e8a33d; text-decoration: underline; text-underline-offset: 3px; }
+        @media (max-width: 420px) {
+            .transport { align-items: stretch; }
+            .play-btn { width: 100%; }
+            .seek-wrap { flex-basis: 100%; }
+            .fmt-btn { padding-left: 0.5rem; padding-right: 0.5rem; font-size: 0.57rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            * { scroll-behavior: auto !important; }
+            .rec-dot { box-shadow: none; }
+        }
+    </style>
+    <link rel="stylesheet" href="../assets/css/motion.css">
+</head>
+<body class="bg-stage-black text-tape-cream font-body">
+
+    <noscript>
+        <div style="max-width:760px;margin:48px auto;padding:24px;border:1px solid #2b2925;background:#161513;color:#ede6d6;font-family:Georgia,serif;line-height:1.6">
+            <p style="font-family:monospace;letter-spacing:.12em;color:#e8a33d;text-transform:uppercase;margin:0 0 10px">JAVASCRIPT IS OFF</p>
+            <p style="margin:0 0 10px">The full-quality player needs JavaScript to fetch and decrypt the tracks in your browser and to switch between WAV and MP3.</p>
+            <p style="margin:0">The tracks are protected and are not offered as direct downloads. Please enable JavaScript to play them, or email <a style="color:#e8a33d" href="mailto:JMMarshall.Audio@proton.me">JMMarshall.Audio@proton.me</a>.</p>
+        </div>
+    </noscript>
+
+    <a href="#mixes" class="skip-link" style="position:fixed;top:-60px;left:12px;z-index:2000;padding:10px 16px;background:#e8a33d;color:#0c0c0b;font-family:'IBM Plex Mono',monospace;font-size:13px;border-radius:4px;transition:top .2s ease"
+       onfocus="this.style.top='12px'" onblur="this.style.top='-60px'">Skip to the mixes</a>
+    <div class="grain-overlay" aria-hidden="true"></div>
+
+    <!-- ============ NAV (matches main site) ============ -->
+    <nav class="fixed top-0 w-full bg-stage-black/95 backdrop-blur-md border-b border-reel-border z-50" aria-label="Primary">
+        <div class="container mx-auto px-6 py-3">
+            <div class="flex justify-between items-center">
+                <a href="../index.html" class="font-display text-2xl tracking-wide text-tape-cream">JOSEPH <span class="text-vu-amber">MARSHALL</span></a>
+                <ul class="hidden md:flex space-x-8 font-mono text-xs uppercase tracking-widest">
+                    <li><a href="../index.html" class="hover:text-vu-amber transition">Home</a></li>
+                    <li><a href="../index.html#work" class="text-vu-amber" aria-current="page">Work</a></li>
+                    <li><a href="../index.html#skills" class="hover:text-vu-amber transition">Skills</a></li>
+                    <li><a href="../index.html#education" class="hover:text-vu-amber transition">Education &amp; Qualifications</a></li>
+                    <li><a href="../index.html#contact" class="hover:text-vu-amber transition">Contact</a></li>
+                </ul>
+                <span class="md:hidden font-mono text-xs uppercase tracking-widest text-vu-amber">SC. 02 · WORK</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ============ PAGE HERO ============ -->
+    <header id="top" class="project-hero flex items-end pb-10 relative overflow-hidden">
+        <div class="absolute inset-0 pointer-events-none" aria-hidden="true"
+             style="background:
+                 radial-gradient(ellipse at top left, rgba(232,163,61,0.10) 0%, transparent 50%),
+                 radial-gradient(ellipse at bottom right, rgba(232,163,61,0.08) 0%, transparent 50%);"></div>
+
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="max-w-5xl mx-auto">
+                <nav class="flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-6" aria-label="Breadcrumb">
+                    <a href="../index.html#work" class="hover:text-vu-amber transition"><i class="fas fa-arrow-left mr-2" aria-hidden="true"></i>Back to Work</a>
+                </nav>
+
+                <div class="flex flex-wrap items-center gap-3 mb-4 font-mono text-xs uppercase tracking-widest">
+                    <span class="text-vu-amber">TAPE №014</span>
+                    <span class="px-2 py-0.5 bg-vu-amber/10 text-vu-amber">Original Score · Full Mixes</span>
+                    <span class="text-tape-cream-dim">48 kHz · 24-bit stereo WAV · MP3 fallback</span>
+                </div>
+
+                <h1 class="ksp-music-hero-title">KERBAL SPACE PROGRAMME</h1>
+                <p class="text-lg md:text-xl text-vu-amber font-mono mb-4">Original score · Full mixes</p>
+                <p class="text-base md:text-lg text-tape-cream-dim max-w-3xl leading-relaxed mb-8">
+                    Three full tracks from the Kerbal Space Programme score, written and produced by Joseph Marshall.
+                    The player presents the full-quality WAV as bounced in Logic Pro. On a slow or mobile connection it
+                    automatically uses a lower-quality 320 kbps MP3 and tells you so, with a clear switch to the WAV for each track.
+                </p>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl">
+                    <div class="sprocket-card p-4 journal-card">
+                        <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-1">Role</p>
+                        <p class="font-mono text-sm text-vu-amber">Composer</p>
+                    </div>
+                    <div class="sprocket-card p-4 journal-card">
+                        <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-1">Album</p>
+                        <p class="font-mono text-sm text-vu-amber leading-tight">Kerbal Space Programme</p>
+                    </div>
+                    <div class="sprocket-card p-4 journal-card">
+                        <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-1">Showcase format</p>
+                        <p class="font-mono text-sm text-vu-amber leading-tight">WAV · 48 kHz / 24-bit stereo</p>
+                    </div>
+                    <div class="sprocket-card p-4 journal-card">
+                        <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-1">Streaming fallback</p>
+                        <p class="font-mono text-sm text-vu-amber leading-tight">MP3 · 320 kbps · lower quality</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="absolute left-0 right-0 bottom-0 h-32 pointer-events-none z-[2]"
+             style="background: linear-gradient(to bottom, rgba(12,12,11,0) 0%, rgba(12,12,11,0.5) 55%, #0c0c0b 85%);" aria-hidden="true"></div>
+    </header>
+
+    <!-- ============ FULL MIXES PLAYER ============ -->
+    <section id="mixes" class="pb-20 relative" aria-labelledby="mixesH">
+        <div class="container mx-auto px-6">
+            <div class="max-w-5xl mx-auto">
+                <div class="section-head">
+                    <div class="slate-header px-4 py-2 font-mono text-xs text-vu-amber whitespace-nowrap">SC. 02</div>
+                    <h2 id="mixesH" class="section-title">FULL MIXES</h2>
+                </div>
+
+                <p class="mixes-intro">
+                    Three full tracks, listed with their real lengths. <strong>WAV is the main showcase</strong> and plays by default on a fast connection.
+                    On a slow or mobile connection the player selects a <strong>320 kbps MP3</strong> instead and shows a line telling you it is the lower-quality version and why.
+                    Every track also has its own WAV / MP3 switch, and you can move the seek bar or use the arrow keys on it.
+                </p>
+
+                <div class="bounce-note">
+                    <span class="note-mark" aria-hidden="true">NOTE</span>
+                    <p><strong>The WAV is the full mix as bounced in Logic Pro</strong> — 48 kHz, 24-bit stereo, presented as bounced. The MP3 is a lower-quality 320 kbps streaming copy for slow or mobile connections. Both versions play from the same start point and end at the same length.</p>
+                </div>
+
+                <div class="sprocket-card overflow-hidden journal-card">
+                    <div class="sprocket-strip"></div>
+                    <div class="p-4 sm:p-6 md:p-8">
+                        <div class="player-deck">
+                            <div class="now-top">
+                                <span class="rec-dot" id="recDot" aria-hidden="true"></span>
+                                <span class="now-label">NOW PLAYING</span>
+                                <span class="format-badge" id="formatBadge">WAV · FULL QUALITY</span>
+                            </div>
+                            <h3 class="now-title" id="nowTitle">KSP Title</h3>
+                            <p class="format-notice is-wav" id="formatNotice" role="status" aria-live="polite">WAV (full quality, 48 kHz · 24-bit stereo) selected — the full mix as bounced.</p>
+
+                            <div class="transport">
+                                <button id="playPauseBtn" class="play-btn" type="button" aria-label="Play KSP Title">
+                                    <svg id="playIcon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5 L14 8 L3 14.5 Z"/></svg>
+                                    <span id="playLabel">Play</span>
+                                </button>
+                                <div class="seek-wrap">
+                                    <div class="seek-row">
+                                        <input id="seek" class="seek" type="range" min="0" max="172" step="1" value="0"
+                                               aria-label="Seek within KSP Title" aria-valuetext="0 seconds of 172 seconds">
+                                        <span class="time-display" aria-hidden="true"><span id="curTime">0:00</span><span class="time-sep">/</span><span id="durTime" class="time-total">2:52</span></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="deck-actions">
+                                <button id="switchFormatBtn" type="button" class="btn-outline format-switch">Use MP3 (lower quality)</button>
+                                <span class="deck-hint">WAV = full mix as bounced · MP3 = lower quality 320 kbps</span>
+                            </div>
+                            <p id="playerError" class="player-error" role="alert" hidden></p>
+                            <audio id="kspAudio" preload="none"></audio>
+                        </div>
+
+                        <ol class="track-list" id="trackList" aria-label="Kerbal Space Programme full mixes">
+                            <li class="track-row is-active" data-track="0">
+                                <span class="track-num" aria-hidden="true">01</span>
+                                <div class="track-info">
+                                    <h3 class="track-title">KSP Title</h3>
+                                    <p class="track-meta"><span class="track-dur">2:52</span> · 172.000 s · WAV 48 kHz / 24-bit stereo · MP3 320 kbps</p>
+                                </div>
+                                <div class="track-actions">
+                                    <button type="button" class="row-play" data-action="play" data-track="0" aria-label="Play KSP Title">Play</button>
+                                    <div class="format-group" role="group" aria-label="Audio format for KSP Title">
+                                        <button type="button" class="fmt-btn" data-action="format" data-fmt="wav" data-track="0" aria-pressed="true">WAV · Full quality</button>
+                                        <button type="button" class="fmt-btn" data-action="format" data-fmt="mp3" data-track="0" aria-pressed="false">MP3 · Lower quality</button>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="track-row" data-track="1">
+                                <span class="track-num" aria-hidden="true">02</span>
+                                <div class="track-info">
+                                    <h3 class="track-title">KSP Construction 1</h3>
+                                    <p class="track-meta"><span class="track-dur">2:42</span> · 162.667 s · WAV 48 kHz / 24-bit stereo · MP3 320 kbps</p>
+                                </div>
+                                <div class="track-actions">
+                                    <button type="button" class="row-play" data-action="play" data-track="1" aria-label="Play KSP Construction 1">Play</button>
+                                    <div class="format-group" role="group" aria-label="Audio format for KSP Construction 1">
+                                        <button type="button" class="fmt-btn" data-action="format" data-fmt="wav" data-track="1" aria-pressed="true">WAV · Full quality</button>
+                                        <button type="button" class="fmt-btn" data-action="format" data-fmt="mp3" data-track="1" aria-pressed="false">MP3 · Lower quality</button>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="track-row" data-track="2">
+                                <span class="track-num" aria-hidden="true">03</span>
+                                <div class="track-info">
+                                    <h3 class="track-title">KSP Construction 2</h3>
+                                    <p class="track-meta"><span class="track-dur">5:09</span> · 309.063 s · WAV 48 kHz / 24-bit stereo · MP3 320 kbps</p>
+                                </div>
+                                <div class="track-actions">
+                                    <button type="button" class="row-play" data-action="play" data-track="2" aria-label="Play KSP Construction 2">Play</button>
+                                    <div class="format-group" role="group" aria-label="Audio format for KSP Construction 2">
+                                        <button type="button" class="fmt-btn" data-action="format" data-fmt="wav" data-track="2" aria-pressed="true">WAV · Full quality</button>
+                                        <button type="button" class="fmt-btn" data-action="format" data-fmt="mp3" data-track="2" aria-pressed="false">MP3 · Lower quality</button>
+                                    </div>
+                                </div>
+                            </li>
+                        </ol>
+                        <p class="player-foot">
+                            Protected playback: each track is fetched encrypted and decrypted in your browser. No direct download links are offered.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ FOOTER (matches main site) ============ -->
+    <footer class="py-8 border-t border-reel-border">
+        <div class="container mx-auto px-6 text-center">
+            <div class="mb-4 text-lg">
+                <a href="mailto:JMMarshall.Audio@proton.me" class="tap-expand mx-2 hover:text-vu-amber transition" aria-label="Email Joseph Marshall"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+                <a href="https://www.linkedin.com/in/joseph-marshall-6873b7342/" target="_blank" rel="noopener" class="tap-expand mx-2 hover:text-vu-amber transition" aria-label="Joseph Marshall on LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+            </div>
+            <p class="text-tape-cream-dim text-xs font-mono">© 2026 JOSEPH MARSHALL</p>
+        </div>
+    </footer>
+
+    <script>
+        /* ============================================================
+           KSP Full Mixes player
+           - Live delivery: encrypted JMPROT01 bundles on Cloudflare R2
+             (ksp/v1/*.enc), key from the Worker key service. Fetch,
+             decrypt in memory with WebCrypto, play a blob URL.
+           - Localhost-only test fallback: encrypted test bundles and a
+             local test key in ../local-audio/ksp/local-test/ (ignored by
+             git). This branch can never run on the live site.
+           - WAV by default on a fast connection.
+           - MP3 (320 kbps, lower quality) chosen automatically on a
+             slow or mobile connection, with a visible reason line.
+           - Per-track WAV / MP3 switch (keeps position and play state).
+           - Custom transport with accessible seek slider, current time,
+             duration, clean end-of-track state and error message.
+           - No dependencies. Nothing is fetched until Play is pressed.
+           ============================================================ */
+        (function () {
+            'use strict';
+
+            var R2_BASE = 'https://pub-c5a47ef904124b74a0eb5c45a11c76ad.r2.dev/';
+            var R2_KSP_PREFIX = 'ksp/v1/';
+            var WORKER_KEY_URL = 'https://jm-portfolio-key-service.jmmarshall.workers.dev/key';
+            var LOCAL_TEST_BASE = '../local-audio/ksp/local-test/';
+
+            /* Localhost-only test mode. The live site always uses R2 + Worker. */
+            function isLocalTestOrigin() {
+                var h = location.hostname;
+                return location.protocol === 'http:' &&
+                    (h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1');
+            }
+            var LOCAL_TEST = isLocalTestOrigin();
+            var DELIVERY = LOCAL_TEST
+                ? { mode: 'local-test', bundleBase: LOCAL_TEST_BASE, keyUrl: LOCAL_TEST_BASE + 'key.txt' }
+                : { mode: 'live', bundleBase: R2_BASE + R2_KSP_PREFIX, keyUrl: WORKER_KEY_URL };
+            var MIME = { wav: 'audio/wav', mp3: 'audio/mpeg' };
+
+            var TRACKS = [
+                {
+                    id: 'ksp-title', title: 'KSP Title', seconds: 172.000000,
+                    files: { wav: 'ksp-title.wav.enc', mp3: 'ksp-title.mp3.enc' }
+                },
+                {
+                    id: 'ksp-construction-1', title: 'KSP Construction 1', seconds: 162.666667,
+                    files: { wav: 'ksp-construction-1.wav.enc', mp3: 'ksp-construction-1.mp3.enc' }
+                },
+                {
+                    id: 'ksp-construction-2', title: 'KSP Construction 2', seconds: 309.062854,
+                    files: { wav: 'ksp-construction-2.wav.enc', mp3: 'ksp-construction-2.mp3.enc' }
+                }
+            ];
+
+            function liveBundleUrl(t, fmt) {
+                return R2_BASE + R2_KSP_PREFIX + t.files[fmt || t.format];
+            }
+            function bundleUrlFor(t) {
+                return DELIVERY.bundleBase + t.files[t.format];
+            }
+
+            var audio = document.getElementById('kspAudio');
+            var playBtns = document.querySelectorAll('[data-action="play"]');
+            var fmtBtns = document.querySelectorAll('[data-action="format"]');
+            var rows = document.querySelectorAll('.track-row');
+            var nowTitle = document.getElementById('nowTitle');
+            var formatBadge = document.getElementById('formatBadge');
+            var formatNotice = document.getElementById('formatNotice');
+            var playPauseBtn = document.getElementById('playPauseBtn');
+            var playIcon = document.getElementById('playIcon');
+            var playLabel = document.getElementById('playLabel');
+            var seek = document.getElementById('seek');
+            var curTimeEl = document.getElementById('curTime');
+            var durTimeEl = document.getElementById('durTime');
+            var switchBtn = document.getElementById('switchFormatBtn');
+            var errorEl = document.getElementById('playerError');
+            var recDot = document.getElementById('recDot');
+            if (!audio || !nowTitle || !seek) return;
+
+            /* ---------- Quality decision ----------
+               Pure classifier so it can also be checked with simulated
+               values (QA hook below); detectQuality() feeds it live
+               browser connection and mobile signals. */
+            function classifyQuality(conn, mobile) {
+                if (conn && conn.saveData) {
+                    return { fmt: 'mp3', reason: 'Data Saver is on' };
+                }
+                if (mobile) {
+                    return { fmt: 'mp3', reason: 'this is a mobile connection' };
+                }
+                if (conn) {
+                    var et = String(conn.effectiveType || '').toLowerCase();
+                    if (et === 'slow-2g' || et === '2g' || et === '3g') {
+                        return { fmt: 'mp3', reason: 'this connection is slow (' + et.toUpperCase() + ')' };
+                    }
+                    var down = Number(conn.downlink);
+                    if (isFinite(down) && down > 0 && down < 1.5) {
+                        return { fmt: 'mp3', reason: 'this connection is slow (' + down + ' Mbps)' };
+                    }
+                    var rtt = Number(conn.rtt);
+                    if (isFinite(rtt) && rtt > 600) {
+                        return { fmt: 'mp3', reason: 'this connection has high latency (' + rtt + ' ms)' };
+                    }
+                }
+                return { fmt: 'wav', reason: 'this is a fast connection' };
+            }
+
+            function detectQuality() {
+                var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+                var ua = navigator.userAgent || '';
+                var mobile = !!((navigator.userAgentData && navigator.userAgentData.mobile) ||
+                    /Mobi|Android|iPhone|iPad|iPod|Windows Phone|IEMobile|Opera Mini/i.test(ua));
+                return classifyQuality(conn, mobile);
+            }
+
+            function cloneTracksWithQuality(q) {
+                return TRACKS.map(function (t) {
+                    return {
+                        id: t.id, title: t.title, seconds: t.seconds, files: t.files,
+                        format: q.fmt, source: 'auto'
+                    };
+                });
+            }
+
+            var tracks = cloneTracksWithQuality(detectQuality());
+            var current = 0;            // selected track index
+            var autoReason = '';        // why the automatic pick was made
+            var loadedKey = '';         // encrypted bundle URL decrypted into <audio>
+            var loadingKey = '';        // encrypted bundle URL being fetched/decrypted
+            var activeBlobUrl = '';     // RAM-only blob URL assigned to <audio>
+            var loadSeq = 0;            // discards stale decrypts on fast switches
+            var loadAbort = null;       // aborts the previous bundle download
+            var keyPromise = null;      // key fetched once per page load
+            var pendingSeek = null;     // seek value chosen before metadata was ready
+            var playAfterLoad = false;  // resume after a format switch / first load
+            var ended = false;
+            var scrubbing = false;
+
+            function track() { return tracks[current]; }
+
+            function pad2(n) { return n < 10 ? '0' + n : String(n); }
+            function fmtTime(sec) {
+                if (!isFinite(sec) || sec < 0) sec = 0;
+                var s = Math.floor(sec + 0.0001);
+                var m = Math.floor(s / 60);
+                var r = s % 60;
+                if (m >= 60) return Math.floor(m / 60) + ':' + pad2(m % 60) + ':' + pad2(r);
+                return m + ':' + pad2(r);
+            }
+            function fmtLong(sec) {
+                var s = Math.round(sec);
+                var m = Math.floor(s / 60), r = s % 60;
+                return m + ' minute' + (m === 1 ? '' : 's') + ' ' + r + ' second' + (r === 1 ? '' : 's');
+            }
+
+            function showError(msg) {
+                if (!errorEl) return;
+                errorEl.textContent = msg;
+                errorEl.hidden = false;
+            }
+            function clearError() {
+                if (!errorEl) return;
+                errorEl.textContent = '';
+                errorEl.hidden = true;
+            }
+
+            /* ---------- JMPROT01 secure delivery ----------
+               Bundle = "JMPROT01" (8) + version u16 BE (2) + salt (16)
+               + iv (12) + AES-256-GCM ciphertext. Key = PBKDF2-SHA256
+               (250,000 iterations). Same format and key flow as the
+               Affection mixes. */
+            function getPassphrase() {
+                if (keyPromise) return keyPromise;
+                keyPromise = fetch(DELIVERY.keyUrl, { credentials: 'omit' })
+                    .then(function (res) {
+                        if (!res.ok) throw new Error((LOCAL_TEST ? 'Local test key' : 'Key service') + ' HTTP ' + res.status);
+                        return res.text();
+                    })
+                    .then(function (text) {
+                        var key = String(text || '').trim();
+                        if (!key) throw new Error('Empty key');
+                        return key;
+                    })
+                    .catch(function (err) { keyPromise = null; throw err; });
+                return keyPromise;
+            }
+
+            async function decryptBundle(buffer, passphrase) {
+                if (!(window.crypto && window.crypto.subtle)) {
+                    throw new Error('WebCrypto is not available');
+                }
+                var bytes = new Uint8Array(buffer);
+                if (bytes.length < 38 || new TextDecoder().decode(bytes.slice(0, 8)) !== 'JMPROT01') {
+                    throw new Error('not a JMPROT01 bundle');
+                }
+                var version = (bytes[8] << 8) | bytes[9];
+                if (version !== 1) throw new Error('unsupported bundle version ' + version);
+                var salt = bytes.slice(10, 26);
+                var iv = bytes.slice(26, 38);
+                var data = bytes.slice(38);
+                var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+                var key = await crypto.subtle.deriveKey(
+                    { name: 'PBKDF2', salt: salt, iterations: 250000, hash: 'SHA-256' },
+                    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+                return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, data);
+            }
+
+            async function fetchAndDecrypt(bundleUrl, fmt, title, seq, signal) {
+                try {
+                    var pair = await Promise.all([
+                        fetch(bundleUrl, signal ? { signal: signal } : undefined),
+                        getPassphrase()
+                    ]);
+                    var res = pair[0], passphrase = pair[1];
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    var plain = await decryptBundle(await res.arrayBuffer(), passphrase);
+                    if (seq !== loadSeq) return;
+                    var url = URL.createObjectURL(new Blob([plain], { type: MIME[fmt] }));
+                    var oldUrl = activeBlobUrl;
+                    activeBlobUrl = url;
+                    loadedKey = bundleUrl;
+                    loadingKey = '';
+                    audio.src = url;
+                    audio.load();
+                    if (oldUrl) URL.revokeObjectURL(oldUrl);
+                    updateAll();
+                } catch (err) {
+                    if (seq !== loadSeq) return;
+                    loadingKey = '';
+                    loadedKey = '';
+                    var label = fmt === 'wav' ? 'WAV' : 'MP3';
+                    showError('The ' + label + ' file for ' + title + ' could not be loaded (' +
+                        (err && err.message ? err.message : 'unknown error') +
+                        '). Try the other format, or check your connection and reload the page.');
+                    updateAll();
+                }
+            }
+
+            /* ---------- Visible quality line ---------- */
+            function updateFormatNotice() {
+                var t = track();
+                var isMp3 = t.format === 'mp3';
+                var playingNow = !audio.paused && !audio.ended && audio.readyState >= 1;
+                var isLoading = !!loadingKey && loadingKey === bundleUrlFor(t);
+
+                formatBadge.textContent = isMp3 ? 'MP3 · LOWER QUALITY' : 'WAV · FULL QUALITY';
+                formatBadge.classList.toggle('is-mp3', isMp3);
+                formatNotice.classList.toggle('is-wav', !isMp3);
+
+                var why = t.source === 'auto'
+                    ? autoReason
+                    : (isMp3 ? 'you chose the MP3' : 'you chose the WAV');
+
+                if (isLoading) {
+                    formatNotice.innerHTML = 'Preparing secure playback — fetching and decrypting the <strong>' +
+                        (isMp3 ? 'lower quality MP3 (320 kbps)' : 'WAV (full quality, 48 kHz · 24-bit stereo)') + '</strong>…';
+                } else if (isMp3) {
+                    formatNotice.innerHTML = (playingNow ? 'Playing the ' : 'Selected: ') +
+                        '<strong>lower quality MP3 (320 kbps)</strong>' +
+                        (t.source === 'auto' ? ' automatically because ' + why + '.' : ' — ' + why + '.') +
+                        ' <strong>Switch to WAV</strong> for the full-quality mix.';
+                } else {
+                    formatNotice.innerHTML = (playingNow ? 'Playing the ' : 'Selected: ') +
+                        '<strong>WAV (full quality, 48 kHz · 24-bit stereo)</strong>' +
+                        (t.source === 'auto' ? ' automatically for a fast connection.' : ' — ' + why + '.') +
+                        ' This is the full mix as bounced.';
+                }
+
+                if (switchBtn) {
+                    switchBtn.textContent = isMp3 ? 'Switch to WAV' : 'Use MP3 (lower quality)';
+                    switchBtn.setAttribute('aria-label', isMp3
+                        ? 'Switch ' + t.title + ' to the full-quality WAV'
+                        : 'Use the lower quality MP3 for ' + t.title);
+                }
+
+                recDot.style.background = isMp3 ? '#e8a33d' : '#ede6d6';
+                recDot.style.opacity = playingNow ? '1' : '0.45';
+            }
+
+            /* ---------- Transport / row labels ---------- */
+            function updateControls() {
+                var t = track();
+                var playingNow = !audio.paused && !audio.ended && audio.readyState >= 1;
+
+                nowTitle.textContent = t.title;
+                playPauseBtn.setAttribute('aria-label', (playingNow ? 'Pause ' : (ended ? 'Replay ' : 'Play ')) + t.title);
+                playLabel.textContent = playingNow ? 'Pause' : (ended ? 'Replay' : 'Play');
+                playIcon.innerHTML = playingNow
+                    ? '<rect x="2" y="1.5" width="4.5" height="13"/><rect x="9.5" y="1.5" width="4.5" height="13"/>'
+                    : '<path d="M3 1.5 L14 8 L3 14.5 Z"/>';
+
+                rows.forEach(function (r, i) {
+                    var active = i === current;
+                    r.classList.toggle('is-active', active);
+                    if (active) r.setAttribute('aria-current', 'true');
+                    else r.removeAttribute('aria-current');
+                    var rowBtn = r.querySelector('.row-play');
+                    if (rowBtn) {
+                        var rowPlaying = active && playingNow;
+                        rowBtn.classList.toggle('is-playing', rowPlaying);
+                        var label = rowPlaying ? 'Pause' : (active && ended ? 'Replay' : 'Play');
+                        rowBtn.textContent = label;
+                        rowBtn.setAttribute('aria-label', rowPlaying
+                            ? 'Pause ' + tracks[i].title
+                            : (active && ended ? 'Replay ' + tracks[i].title : 'Play ' + tracks[i].title));
+                    }
+                    r.querySelectorAll('.fmt-btn').forEach(function (b) {
+                        b.setAttribute('aria-pressed', String(b.getAttribute('data-fmt') === tracks[i].format));
+                    });
+                });
+
+                var dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : t.seconds;
+                var cur = isFinite(audio.currentTime) ? audio.currentTime : 0;
+                if (ended) cur = dur;
+                seek.max = String(dur);
+                if (!scrubbing) seek.value = String(Math.min(cur, dur));
+                curTimeEl.textContent = fmtTime(cur);
+                durTimeEl.textContent = fmtTime(dur);
+                seek.setAttribute('aria-label', 'Seek within ' + t.title);
+                seek.setAttribute('aria-valuetext', fmtTime(cur) + ' of ' + fmtTime(dur));
+            }
+
+            function updateAll() {
+                updateControls();
+                updateFormatNotice();
+            }
+
+            /* ---------- Loading and switching ---------- */
+            audio.addEventListener('loadedmetadata', function () {
+                clearError();
+                ended = false;
+                if (pendingSeek !== null) {
+                    var target = Math.max(0, Math.min(pendingSeek, Math.max(0, (audio.duration || track().seconds) - 0.05)));
+                    try { audio.currentTime = target; } catch (e) {}
+                    pendingSeek = null;
+                }
+                updateAll();
+                if (playAfterLoad) {
+                    playAfterLoad = false;
+                    startPlayback();
+                }
+            });
+
+            function startPlayback() {
+                var p = audio.play();
+                if (p && typeof p.catch === 'function') {
+                    p.catch(function () {
+                        // Autoplay block or decode problem: keep the UI honest.
+                        updateAll();
+                    });
+                }
+            }
+
+            function loadCurrent(seekTime, shouldPlay) {
+                var t = track();
+                var bundleUrl = bundleUrlFor(t);
+                clearError();
+                pendingSeek = (typeof seekTime === 'number' && isFinite(seekTime)) ? seekTime : null;
+                playAfterLoad = !!shouldPlay;
+                ended = false;
+                if (loadedKey === bundleUrl && activeBlobUrl && !audio.error) {
+                    if (audio.readyState >= 1) {
+                        if (pendingSeek !== null) {
+                            try { audio.currentTime = pendingSeek; } catch (e) {}
+                            pendingSeek = null;
+                        }
+                        if (playAfterLoad) { playAfterLoad = false; startPlayback(); }
+                    }
+                    updateAll();
+                    return;
+                }
+                if (loadingKey === bundleUrl) {
+                    // Same bundle is already being decrypted: keep the new intent/seek.
+                    updateAll();
+                    return;
+                }
+                var seq = ++loadSeq;
+                if (loadAbort) { try { loadAbort.abort(); } catch (e) {} }
+                loadAbort = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+                loadingKey = bundleUrl;
+                loadedKey = '';
+                audio.pause();
+                audio.removeAttribute('src');
+                try { audio.load(); } catch (e) {}
+                if (activeBlobUrl) {
+                    URL.revokeObjectURL(activeBlobUrl);
+                    activeBlobUrl = '';
+                }
+                updateAll();
+                fetchAndDecrypt(bundleUrl, t.format, t.title, seq, loadAbort ? loadAbort.signal : undefined);
+            }
+
+            function clearSource() {
+                loadSeq++;
+                if (loadAbort) { try { loadAbort.abort(); } catch (e) {} loadAbort = null; }
+                loadingKey = '';
+                loadedKey = '';
+                audio.pause();
+                audio.removeAttribute('src');
+                try { audio.load(); } catch (e) {}
+                if (activeBlobUrl) {
+                    URL.revokeObjectURL(activeBlobUrl);
+                    activeBlobUrl = '';
+                }
+            }
+
+            function selectTrack(index, shouldPlay) {
+                if (index < 0 || index >= tracks.length) return;
+                if (index === current) {
+                    togglePlay();
+                    return;
+                }
+                // Leaving another track: stop it cleanly and free its decrypted blob.
+                current = index;
+                ended = false;
+                clearSource();
+                updateAll();
+                if (shouldPlay) loadCurrent(0, true);
+                else updateAll();
+            }
+
+            function togglePlay() {
+                if (audio.paused || ended) {
+                    if (!loadedKey || !activeBlobUrl || audio.error) {
+                        loadCurrent(ended ? 0 : (audio.readyState >= 1 && isFinite(audio.currentTime) ? audio.currentTime : 0), true);
+                        return;
+                    }
+                    if (ended) {
+                        ended = false;
+                        try { audio.currentTime = 0; } catch (e) {}
+                    }
+                    startPlayback();
+                } else {
+                    audio.pause();
+                }
+            }
+
+            function switchFormat(index, fmt, byUser) {
+                var t = tracks[index];
+                if (!t || (fmt !== 'wav' && fmt !== 'mp3')) return;
+                var wasPlaying = (!audio.paused && !audio.ended && audio.readyState >= 1) ||
+                    (!!loadingKey && playAfterLoad);
+                var pos = isFinite(audio.currentTime) ? audio.currentTime : 0;
+                var hadEnded = ended && index === current;
+                var changed = t.format !== fmt;
+                t.format = fmt;
+                if (byUser !== false) t.source = 'user';
+                if (index === current) {
+                    if (changed && (loadedKey || loadingKey)) {
+                        loadCurrent(hadEnded ? 0 : pos, wasPlaying);
+                    } else {
+                        updateAll();
+                    }
+                } else {
+                    updateAll();
+                }
+            }
+
+            /* ---------- Events ---------- */
+            playPauseBtn.addEventListener('click', togglePlay);
+
+            playBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var idx = parseInt(btn.getAttribute('data-track'), 10);
+                    selectTrack(idx, true);
+                });
+            });
+
+            fmtBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var idx = parseInt(btn.getAttribute('data-track'), 10);
+                    var fmt = btn.getAttribute('data-fmt');
+                    switchFormat(idx, fmt, true);
+                });
+            });
+
+            if (switchBtn) {
+                switchBtn.addEventListener('click', function () {
+                    switchFormat(current, track().format === 'mp3' ? 'wav' : 'mp3', true);
+                });
+            }
+
+            seek.addEventListener('pointerdown', function () { scrubbing = true; });
+            window.addEventListener('pointerup', function () { scrubbing = false; });
+            window.addEventListener('pointercancel', function () { scrubbing = false; });
+            seek.addEventListener('input', function () {
+                var val = Number(seek.value);
+                if (!isFinite(val)) return;
+                ended = false;
+                curTimeEl.textContent = fmtTime(val);
+                seek.setAttribute('aria-valuetext', fmtTime(val) + ' of ' + fmtTime(isFinite(audio.duration) && audio.duration > 0 ? audio.duration : track().seconds));
+                if (loadedKey && activeBlobUrl && audio.readyState >= 1) {
+                    try { audio.currentTime = val; } catch (e) {}
+                    pendingSeek = null;
+                } else {
+                    pendingSeek = val;
+                }
+            });
+            seek.addEventListener('change', function () {
+                var val = Number(seek.value);
+                if (isFinite(val)) {
+                    if (loadedKey && activeBlobUrl && audio.readyState >= 1) {
+                        try { audio.currentTime = val; } catch (e) {}
+                    } else {
+                        pendingSeek = val;
+                    }
+                }
+            });
+
+            audio.addEventListener('play', function () { ended = false; updateAll(); });
+            audio.addEventListener('playing', updateAll);
+            audio.addEventListener('pause', updateAll);
+            audio.addEventListener('timeupdate', function () {
+                if (!scrubbing) updateControls();
+                if (audio.paused || audio.ended) updateFormatNotice();
+            });
+            audio.addEventListener('durationchange', updateControls);
+            audio.addEventListener('ended', function () {
+                ended = true;
+                updateAll();
+            });
+            audio.addEventListener('error', function () {
+                if (!audio.getAttribute('src')) return;
+                var t = track();
+                var label = t.format === 'wav' ? 'WAV' : 'MP3';
+                showError('The ' + label + ' file for ' + t.title + ' could not be loaded. Try the other format, or check your connection and reload the page.');
+                updateAll();
+            });
+
+            /* React to real connection changes while a track is still on
+               automatic quality. Tracks that Joseph chose by hand stay put. */
+            var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            if (conn && typeof conn.addEventListener === 'function') {
+                conn.addEventListener('change', function () {
+                    applyAutoQuality(detectQuality(), false);
+                });
+            }
+
+            function applyAutoQuality(q, forceAll) {
+                autoReason = q.reason;
+                var activeChanged = false;
+                var wasPlaying = (!audio.paused && !audio.ended && audio.readyState >= 1) ||
+                    (!!loadingKey && playAfterLoad);
+                var pos = isFinite(audio.currentTime) ? audio.currentTime : 0;
+                for (var i = 0; i < tracks.length; i++) {
+                    if (forceAll || tracks[i].source === 'auto') {
+                        if (forceAll) tracks[i].source = 'auto';
+                        if (tracks[i].format !== q.fmt) {
+                            tracks[i].format = q.fmt;
+                            if (i === current) activeChanged = true;
+                        }
+                    }
+                }
+                if (activeChanged && (loadedKey || loadingKey)) loadCurrent(pos, wasPlaying);
+                else updateAll();
+            }
+
+            /* ---------- Initial state ---------- */
+            var initial = detectQuality();
+            autoReason = initial.reason;
+            updateAll();
+
+            /* QA hook: lets a local test simulate slow/mobile connections
+               through the same classifier and UI path as real detection. */
+            window.__kspMusic = {
+                classifyQuality: classifyQuality,
+                detectQuality: detectQuality,
+                simulateAuto: function (conn, mobile) { applyAutoQuality(classifyQuality(conn, mobile), true); },
+                delivery: function () {
+                    return {
+                        mode: DELIVERY.mode,
+                        localTestOrigin: LOCAL_TEST,
+                        bundleBase: DELIVERY.bundleBase,
+                        keyUrl: DELIVERY.keyUrl
+                    };
+                },
+                liveUrl: function (index, fmt) {
+                    var t = TRACKS[index];
+                    if (!t) return null;
+                    return liveBundleUrl(t, fmt || (tracks[index] && tracks[index].format) || 'wav');
+                },
+                state: function () {
+                    return {
+                        current: current,
+                        format: track().format,
+                        source: track().source,
+                        reason: autoReason,
+                        src: audio.currentSrc || audio.src || '',
+                        blob: /^blob:/.test(audio.src || ''),
+                        loadedKey: loadedKey,
+                        loadingKey: loadingKey,
+                        deliveryMode: DELIVERY.mode,
+                        paused: audio.paused,
+                        ended: ended,
+                        currentTime: audio.currentTime,
+                        duration: audio.duration,
+                        tracks: tracks.map(function (t) { return { id: t.id, format: t.format, source: t.source }; })
+                    };
+                }
+            };
+        })();
+    </script>
+    <!-- Additive motion layer (2026-12-15): shared quiet interactions. -->
+    <script src="../assets/js/motion.js"></script>
+</body>
+</html>

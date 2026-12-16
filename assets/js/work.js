@@ -57,6 +57,16 @@
             media: "audio",
             published: true
         },
+        {
+            id: "ksp-music",
+            title: "KSP — FULL MIXES",
+            tape: "TAPE №014",
+            categories: ["composition"],
+            badge: "Original Score · Full Mixes",
+            teaser: "Three full tracks from the Kerbal Space Programme score, presented as bounced in WAV with a 320 kbps MP3 option for slow or mobile connections.",
+            media: "audio",
+            published: true
+        },
         // ---------------------------------------------------------------
         // DRAFTS (local preview only; NOT public until approved)
         // Publish: python3 tools/publish-project.py <id>
