@@ -11,11 +11,17 @@
     <meta property="og:description" content="Portfolio of dialogue editing, sound design, and mixing work for film, TV and broadcast.">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
-    <!-- og:image / twitter:image — points at the poster frame on the same R2
-         bucket as the reel. Upload hero-poster.jpg there (same filename) to
-         activate link-preview thumbnails in Slack/WhatsApp/LinkedIn etc. -->
-    <meta property="og:image" content="https://pub-c5a47ef904124b74a0eb5c45a11c76ad.r2.dev/hero-poster.jpg">
-    <meta name="twitter:image" content="https://pub-c5a47ef904124b74a0eb5c45a11c76ad.r2.dev/hero-poster.jpg">
+    <!-- og:image / twitter:image — small static title card hosted on GitHub Pages.
+         Social previews cannot run JavaScript or decrypt protected media, so the
+         share image is a plain public brand card with no personal data (name,
+         role and waveform mark only, all already public on this page). The hero
+         poster itself stays encrypted as assets/images/hero-poster.jpg.enc. -->
+    <meta property="og:image" content="https://jmmarshall-audio.github.io/Portfolio/assets/images/social-preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Joseph Marshall — Audio Post-Production Editor">
+    <meta name="twitter:image" content="https://jmmarshall-audio.github.io/Portfolio/assets/images/social-preview.png">
+    <meta name="twitter:image:alt" content="Joseph Marshall — Audio Post-Production Editor">
 
     <!-- Inline favicon: amber waveform pulse on the stage-black ground. No
          extra request, no 404, and it survives single-file deploys. -->
