@@ -19,6 +19,10 @@
     WAV is the default showcase format on fast connections. On a slow or
     mobile connection the player picks the lower-quality 320 kbps MP3 and
     says so in a visible line, with a per-track switch back to the WAV.
+    Switching WAV/MP3 keeps the current position and keeps playing: the
+    old format sounds until the other is decrypted, then the two elements
+    crossfade at the same point. WAV and MP3 are separate encodes, so the
+    switch can resync by a small amount.
     All three WAVs are 48 kHz / 24-bit stereo, as bounced in Logic Pro.
 -->
 <html lang="en">
@@ -182,7 +186,7 @@
         }
         .deck-hint { font-family: 'IBM Plex Mono', monospace; font-size: 0.64rem; letter-spacing: 0.05em; color: #a8a294; line-height: 1.5; }
         .player-error { margin: 0.9rem 0 0; padding: 0.65rem 0.85rem; border-left: 3px solid #c1272d; background: rgba(193,39,45,0.12); color: #ede6d6; font-size: 0.83rem; line-height: 1.5; }
-        #kspAudio { display: none; }
+        #kspAudio, #kspAudioAlt { display: none; }
 
         /* ---------- Track list ---------- */
         .track-list { list-style: none; padding: 0; margin: 1.6rem 0 0; }
@@ -334,12 +338,12 @@
                 <p class="mixes-intro">
                     Three full tracks, listed with their real lengths. <strong>WAV is the main showcase</strong> and plays by default on a fast connection.
                     On a slow or mobile connection the player selects a <strong>320 kbps MP3</strong> instead and shows a line telling you it is the lower-quality version and why.
-                    Every track also has its own WAV / MP3 switch, and you can move the seek bar or use the arrow keys on it.
+                    Every track also has its own WAV / MP3 switch, which keeps playing and keeps your place, and you can move the seek bar or use the arrow keys on it.
                 </p>
 
                 <div class="bounce-note">
                     <span class="note-mark" aria-hidden="true">NOTE</span>
-                    <p><strong>The WAV is the full mix as bounced in Logic Pro</strong> — 48 kHz, 24-bit stereo, presented as bounced. The MP3 is a lower-quality 320 kbps streaming copy for slow or mobile connections. Both versions play from the same start point and end at the same length.</p>
+                    <p><strong>The WAV is the full mix as bounced in Logic Pro</strong> — 48 kHz, 24-bit stereo, presented as bounced. The MP3 is a lower-quality 320 kbps streaming copy for slow or mobile connections. Both versions start and end together. Switching while playing never stops the sound: the current version plays until the other is ready, then they crossfade at the same point. WAV and MP3 are separate encodes, so the switch can resync by a small amount.</p>
                 </div>
 
                 <div class="sprocket-card overflow-hidden journal-card">
@@ -370,10 +374,11 @@
 
                             <div class="deck-actions">
                                 <button id="switchFormatBtn" type="button" class="btn-outline format-switch">Use MP3 (lower quality)</button>
-                                <span class="deck-hint">WAV = full mix as bounced · MP3 = lower quality 320 kbps</span>
+                                <span class="deck-hint">WAV = full mix as bounced · MP3 = lower quality 320 kbps · switching keeps playing</span>
                             </div>
                             <p id="playerError" class="player-error" role="alert" hidden></p>
                             <audio id="kspAudio" preload="none"></audio>
+                            <audio id="kspAudioAlt" preload="none"></audio>
                         </div>
 
                         <ol class="track-list" id="trackList" aria-label="Kerbal Space Programme full mixes">
@@ -421,7 +426,8 @@
                             </li>
                         </ol>
                         <p class="player-foot">
-                            Protected playback: each track is fetched encrypted and decrypted in your browser. No direct download links are offered.
+                            These mixes cannot be downloaded. If you would like a copy or more information, get in touch:
+                            <a href="mailto:JMMarshall.Audio@proton.me">JMMarshall.Audio@proton.me</a>.
                         </p>
                     </div>
                 </div>
@@ -499,7 +505,8 @@
                 return DELIVERY.bundleBase + t.files[t.format];
             }
 
-            var audio = document.getElementById('kspAudio');
+            var elA = document.getElementById('kspAudio');
+            var elB = document.getElementById('kspAudioAlt');
             var playBtns = document.querySelectorAll('[data-action="play"]');
             var fmtBtns = document.querySelectorAll('[data-action="format"]');
             var rows = document.querySelectorAll('.track-row');
@@ -515,7 +522,7 @@
             var switchBtn = document.getElementById('switchFormatBtn');
             var errorEl = document.getElementById('playerError');
             var recDot = document.getElementById('recDot');
-            if (!audio || !nowTitle || !seek) return;
+            if (!elA || !elB || !nowTitle || !seek) return;
 
             /* ---------- Quality decision ----------
                Pure classifier so it can also be checked with simulated
@@ -565,16 +572,37 @@
             var tracks = cloneTracksWithQuality(detectQuality());
             var current = 0;            // selected track index
             var autoReason = '';        // why the automatic pick was made
-            var loadedKey = '';         // encrypted bundle URL decrypted into <audio>
-            var loadingKey = '';        // encrypted bundle URL being fetched/decrypted
-            var activeBlobUrl = '';     // RAM-only blob URL assigned to <audio>
-            var loadSeq = 0;            // discards stale decrypts on fast switches
-            var loadAbort = null;       // aborts the previous bundle download
             var keyPromise = null;      // key fetched once per page load
             var pendingSeek = null;     // seek value chosen before metadata was ready
-            var playAfterLoad = false;  // resume after a format switch / first load
             var ended = false;
             var scrubbing = false;
+
+            /* Two audio elements: one is active (owning the controls), the
+               other is idle. A format switch loads the other format into the
+               idle element while the active one keeps playing, then the two
+               swap with a short gain crossfade at the same position. */
+            function makeChannel(el) {
+                return {
+                    el: el,
+                    seq: 0,             // discards stale decrypts on fast switches
+                    abort: null,
+                    loadedKey: '',      // encrypted bundle URL decrypted into this element
+                    loadedFmt: '',      // 'wav' | 'mp3' | ''
+                    loadingKey: '',     // encrypted bundle URL being fetched/decrypted
+                    loadingFmt: '',
+                    blobUrl: '',        // RAM-only blob URL assigned to this element
+                    playAfterLoad: false,
+                    handoff: null,      // { url, fmt, title, trackIndex, prevFormat, prevSource }
+                    fadeTimer: null
+                };
+            }
+            var chA = makeChannel(elA);
+            var chB = makeChannel(elB);
+            var active = chA;
+            var idle = chB;
+            var audioCtx = null;
+            var elGains = null;
+            var SWITCH_FADE = 0.08;   // seconds; matches the Affection A/B crossfade
 
             function track() { return tracks[current]; }
 
@@ -645,7 +673,7 @@
                 return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, data);
             }
 
-            async function fetchAndDecrypt(bundleUrl, fmt, title, seq, signal) {
+            async function fetchIntoChannel(ch, bundleUrl, fmt, title, seq, signal) {
                 try {
                     var pair = await Promise.all([
                         fetch(bundleUrl, signal ? { signal: signal } : undefined),
@@ -654,24 +682,35 @@
                     var res = pair[0], passphrase = pair[1];
                     if (!res.ok) throw new Error('HTTP ' + res.status);
                     var plain = await decryptBundle(await res.arrayBuffer(), passphrase);
-                    if (seq !== loadSeq) return;
+                    if (seq !== ch.seq) return;
                     var url = URL.createObjectURL(new Blob([plain], { type: MIME[fmt] }));
-                    var oldUrl = activeBlobUrl;
-                    activeBlobUrl = url;
-                    loadedKey = bundleUrl;
-                    loadingKey = '';
-                    audio.src = url;
-                    audio.load();
-                    if (oldUrl) URL.revokeObjectURL(oldUrl);
+                    if (ch.blobUrl) URL.revokeObjectURL(ch.blobUrl);
+                    ch.blobUrl = url;
+                    ch.loadedKey = bundleUrl;
+                    ch.loadedFmt = fmt;
+                    ch.loadingKey = '';
+                    ch.loadingFmt = '';
+                    ch.abort = null;
+                    ch.el.src = url;
+                    ch.el.load();
                     updateAll();
                 } catch (err) {
-                    if (seq !== loadSeq) return;
-                    loadingKey = '';
-                    loadedKey = '';
-                    var label = fmt === 'wav' ? 'WAV' : 'MP3';
-                    showError('The ' + label + ' file for ' + title + ' could not be loaded (' +
-                        (err && err.message ? err.message : 'unknown error') +
-                        '). Try the other format, or check your connection and reload the page.');
+                    if (seq !== ch.seq) return;
+                    ch.loadingKey = '';
+                    ch.loadingFmt = '';
+                    ch.abort = null;
+                    var detail = err && err.message ? err.message : 'unknown error';
+                    if (ch.handoff) {
+                        failHandoff(ch, detail);
+                        return;
+                    }
+                    if (ch === active) {
+                        ch.loadedKey = '';
+                        ch.loadedFmt = '';
+                        var label = fmt === 'wav' ? 'WAV' : 'MP3';
+                        showError('The ' + label + ' file for ' + title + ' could not be loaded (' +
+                            detail + '). Try the other format, or check your connection and reload the page.');
+                    }
                     updateAll();
                 }
             }
@@ -680,8 +719,11 @@
             function updateFormatNotice() {
                 var t = track();
                 var isMp3 = t.format === 'mp3';
-                var playingNow = !audio.paused && !audio.ended && audio.readyState >= 1;
-                var isLoading = !!loadingKey && loadingKey === bundleUrlFor(t);
+                var playingNow = isAudible(active);
+                var targetUrl = bundleUrlFor(t);
+                var isLoading = (!!active.loadingKey && active.loadingKey === targetUrl) ||
+                    (!!idle.handoff && idle.handoff.url === targetUrl);
+                var switchingWhilePlaying = !!(idle.handoff && idle.handoff.url === targetUrl) && playingNow;
 
                 formatBadge.textContent = isMp3 ? 'MP3 · LOWER QUALITY' : 'WAV · FULL QUALITY';
                 formatBadge.classList.toggle('is-mp3', isMp3);
@@ -693,7 +735,10 @@
 
                 if (isLoading) {
                     formatNotice.innerHTML = 'Preparing secure playback — fetching and decrypting the <strong>' +
-                        (isMp3 ? 'lower quality MP3 (320 kbps)' : 'WAV (full quality, 48 kHz · 24-bit stereo)') + '</strong>…';
+                        (isMp3 ? 'lower quality MP3 (320 kbps)' : 'WAV (full quality, 48 kHz · 24-bit stereo)') + '</strong>' +
+                        (switchingWhilePlaying
+                            ? ' while the ' + (active.loadedFmt === 'mp3' ? 'MP3' : 'WAV') + ' keeps playing…'
+                            : '…');
                 } else if (isMp3) {
                     formatNotice.innerHTML = (playingNow ? 'Playing the ' : 'Selected: ') +
                         '<strong>lower quality MP3 (320 kbps)</strong>' +
@@ -720,7 +765,7 @@
             /* ---------- Transport / row labels ---------- */
             function updateControls() {
                 var t = track();
-                var playingNow = !audio.paused && !audio.ended && audio.readyState >= 1;
+                var playingNow = isAudible(active);
 
                 nowTitle.textContent = t.title;
                 playPauseBtn.setAttribute('aria-label', (playingNow ? 'Pause ' : (ended ? 'Replay ' : 'Play ')) + t.title);
@@ -749,8 +794,8 @@
                     });
                 });
 
-                var dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : t.seconds;
-                var cur = isFinite(audio.currentTime) ? audio.currentTime : 0;
+                var dur = isFinite(active.el.duration) && active.el.duration > 0 ? active.el.duration : t.seconds;
+                var cur = isFinite(active.el.currentTime) ? active.el.currentTime : 0;
                 if (ended) cur = dur;
                 seek.max = String(dur);
                 if (!scrubbing) seek.value = String(Math.min(cur, dur));
@@ -765,24 +810,141 @@
                 updateFormatNotice();
             }
 
-            /* ---------- Loading and switching ---------- */
-            audio.addEventListener('loadedmetadata', function () {
-                clearError();
-                ended = false;
-                if (pendingSeek !== null) {
-                    var target = Math.max(0, Math.min(pendingSeek, Math.max(0, (audio.duration || track().seconds) - 0.05)));
-                    try { audio.currentTime = target; } catch (e) {}
-                    pendingSeek = null;
-                }
-                updateAll();
-                if (playAfterLoad) {
-                    playAfterLoad = false;
-                    startPlayback();
-                }
-            });
+            /* ---------- Channel helpers ---------- */
+            function isAudible(ch) {
+                return !!(ch && !ch.el.paused && !ch.el.ended && ch.el.readyState >= 1);
+            }
 
-            function startPlayback() {
-                var p = audio.play();
+            function ensureGraph() {
+                if (elGains) return true;
+                var Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!Ctx) return false;
+                try {
+                    audioCtx = new Ctx();
+                    elGains = new Map();
+                    [chA, chB].forEach(function (ch) {
+                        var src = audioCtx.createMediaElementSource(ch.el);
+                        var g = audioCtx.createGain();
+                        g.gain.value = ch === active ? 1 : 0;
+                        src.connect(g);
+                        g.connect(audioCtx.destination);
+                        elGains.set(ch.el, g);
+                    });
+                    return true;
+                } catch (err) {
+                    console.warn('switch crossfade unavailable, using a direct switch:', err);
+                    audioCtx = null;
+                    elGains = null;
+                    return false;
+                }
+            }
+
+            function resumeAudio() {
+                if (!audioCtx || audioCtx.state !== 'suspended') return;
+                var r = audioCtx.resume();
+                if (r && typeof r.catch === 'function') r.catch(function () {});
+            }
+
+            function setActiveGains() {
+                if (!elGains || !audioCtx) return;
+                var now = audioCtx.currentTime;
+                [chA, chB].forEach(function (ch) {
+                    var g = elGains.get(ch.el);
+                    if (!g) return;
+                    g.gain.cancelScheduledValues(now);
+                    g.gain.setValueAtTime(ch === active ? 1 : 0, now);
+                });
+            }
+
+            function releaseSource(ch) {
+                if (ch.fadeTimer) { clearTimeout(ch.fadeTimer); ch.fadeTimer = null; }
+                try { ch.el.pause(); } catch (e) {}
+                ch.el.removeAttribute('src');
+                try { ch.el.load(); } catch (e) {}
+                if (ch.blobUrl) { URL.revokeObjectURL(ch.blobUrl); ch.blobUrl = ''; }
+                ch.loadedKey = '';
+                ch.loadedFmt = '';
+                ch.loadingKey = '';
+                ch.loadingFmt = '';
+                ch.playAfterLoad = false;
+                ch.handoff = null;
+                ch.abort = null;
+            }
+
+            function clearChannel(ch) {
+                ch.seq++;
+                if (ch.abort) { try { ch.abort.abort(); } catch (e) {} ch.abort = null; }
+                if (ch.fadeTimer) { clearTimeout(ch.fadeTimer); ch.fadeTimer = null; }
+                releaseSource(ch);
+            }
+
+            function wireChannel(ch) {
+                var el = ch.el;
+                el.addEventListener('loadedmetadata', function () {
+                    if (ch.handoff) { finishHandoff(ch); return; }
+                    if (ch !== active) return;
+                    clearError();
+                    ended = false;
+                    if (pendingSeek !== null) {
+                        var t = track();
+                        var dur = isFinite(el.duration) && el.duration > 0 ? el.duration : t.seconds;
+                        var target = Math.max(0, Math.min(pendingSeek, Math.max(0, dur - 0.05)));
+                        try { el.currentTime = target; } catch (e) {}
+                        pendingSeek = null;
+                    }
+                    var shouldPlay = ch.playAfterLoad;
+                    ch.playAfterLoad = false;
+                    updateAll();
+                    if (shouldPlay) startPlayback(ch);
+                });
+                el.addEventListener('play', function () {
+                    if (ch !== active) return;
+                    ended = false;
+                    updateAll();
+                });
+                el.addEventListener('playing', function () {
+                    if (ch !== active) return;
+                    updateAll();
+                });
+                el.addEventListener('pause', function () {
+                    if (ch !== active) return;
+                    updateAll();
+                });
+                el.addEventListener('timeupdate', function () {
+                    if (ch !== active) return;
+                    if (!scrubbing) updateControls();
+                    if (el.paused || el.ended) updateFormatNotice();
+                });
+                el.addEventListener('durationchange', function () {
+                    if (ch === active) updateControls();
+                });
+                el.addEventListener('ended', function () {
+                    if (ch !== active) return;
+                    ended = true;
+                    updateAll();
+                });
+                el.addEventListener('error', function () {
+                    if (ch.handoff) { failHandoff(ch, 'audio decode error'); return; }
+                    if (ch !== active) return;
+                    if (!el.getAttribute('src')) return;
+                    var t = track();
+                    var label = t.format === 'wav' ? 'WAV' : 'MP3';
+                    showError('The ' + label + ' file for ' + t.title + ' could not be loaded. Try the other format, or check your connection and reload the page.');
+                    updateAll();
+                });
+            }
+
+            wireChannel(chA);
+            wireChannel(chB);
+
+            /* ---------- Loading and switching ---------- */
+            function startPlayback(ch) {
+                ch = ch || active;
+                if (ensureGraph()) {
+                    resumeAudio();
+                    if (ch === active) setActiveGains();
+                }
+                var p = ch.el.play();
                 if (p && typeof p.catch === 'function') {
                     p.catch(function () {
                         // Autoplay block or decode problem: keep the UI honest.
@@ -796,52 +958,34 @@
                 var bundleUrl = bundleUrlFor(t);
                 clearError();
                 pendingSeek = (typeof seekTime === 'number' && isFinite(seekTime)) ? seekTime : null;
-                playAfterLoad = !!shouldPlay;
+                active.playAfterLoad = !!shouldPlay;
                 ended = false;
-                if (loadedKey === bundleUrl && activeBlobUrl && !audio.error) {
-                    if (audio.readyState >= 1) {
+                if (active.loadedKey === bundleUrl && active.blobUrl && !active.el.error) {
+                    if (active.el.readyState >= 1) {
                         if (pendingSeek !== null) {
-                            try { audio.currentTime = pendingSeek; } catch (e) {}
+                            try { active.el.currentTime = pendingSeek; } catch (e) {}
                             pendingSeek = null;
                         }
-                        if (playAfterLoad) { playAfterLoad = false; startPlayback(); }
+                        if (active.playAfterLoad) { active.playAfterLoad = false; startPlayback(active); }
                     }
                     updateAll();
                     return;
                 }
-                if (loadingKey === bundleUrl) {
+                if (active.loadingKey === bundleUrl) {
                     // Same bundle is already being decrypted: keep the new intent/seek.
                     updateAll();
                     return;
                 }
-                var seq = ++loadSeq;
-                if (loadAbort) { try { loadAbort.abort(); } catch (e) {} }
-                loadAbort = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-                loadingKey = bundleUrl;
-                loadedKey = '';
-                audio.pause();
-                audio.removeAttribute('src');
-                try { audio.load(); } catch (e) {}
-                if (activeBlobUrl) {
-                    URL.revokeObjectURL(activeBlobUrl);
-                    activeBlobUrl = '';
-                }
+                if (idle.handoff || idle.loadedKey || idle.loadingKey || idle.blobUrl) clearChannel(idle);
+                clearChannel(active);
+                pendingSeek = (typeof seekTime === 'number' && isFinite(seekTime)) ? seekTime : null;
+                active.playAfterLoad = !!shouldPlay;
+                active.loadingKey = bundleUrl;
+                active.loadingFmt = t.format;
+                active.abort = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+                var seq = active.seq;
                 updateAll();
-                fetchAndDecrypt(bundleUrl, t.format, t.title, seq, loadAbort ? loadAbort.signal : undefined);
-            }
-
-            function clearSource() {
-                loadSeq++;
-                if (loadAbort) { try { loadAbort.abort(); } catch (e) {} loadAbort = null; }
-                loadingKey = '';
-                loadedKey = '';
-                audio.pause();
-                audio.removeAttribute('src');
-                try { audio.load(); } catch (e) {}
-                if (activeBlobUrl) {
-                    URL.revokeObjectURL(activeBlobUrl);
-                    activeBlobUrl = '';
-                }
+                fetchIntoChannel(active, bundleUrl, t.format, t.title, seq, active.abort ? active.abort.signal : undefined);
             }
 
             function selectTrack(index, shouldPlay) {
@@ -850,50 +994,214 @@
                     togglePlay();
                     return;
                 }
-                // Leaving another track: stop it cleanly and free its decrypted blob.
+                // Leaving another track: stop it cleanly and free both decrypted blobs.
                 current = index;
                 ended = false;
-                clearSource();
+                pendingSeek = null;
+                clearChannel(chA);
+                clearChannel(chB);
+                active = chA;
+                idle = chB;
+                setActiveGains();
                 updateAll();
                 if (shouldPlay) loadCurrent(0, true);
-                else updateAll();
             }
 
             function togglePlay() {
-                if (audio.paused || ended) {
-                    if (!loadedKey || !activeBlobUrl || audio.error) {
-                        loadCurrent(ended ? 0 : (audio.readyState >= 1 && isFinite(audio.currentTime) ? audio.currentTime : 0), true);
+                if (ensureGraph()) resumeAudio();
+                if (active.el.paused || ended) {
+                    if (!active.loadedKey || !active.blobUrl || active.el.error) {
+                        if (active.loadingKey) {
+                            active.playAfterLoad = true;
+                            updateAll();
+                            return;
+                        }
+                        var pos = ended ? 0 : (pendingSeek !== null ? pendingSeek :
+                            (active.el.readyState >= 1 && isFinite(active.el.currentTime) ? active.el.currentTime : 0));
+                        loadCurrent(pos, true);
                         return;
                     }
                     if (ended) {
                         ended = false;
-                        try { audio.currentTime = 0; } catch (e) {}
+                        try { active.el.currentTime = 0; } catch (e) {}
                     }
-                    startPlayback();
+                    startPlayback(active);
                 } else {
-                    audio.pause();
+                    active.el.pause();
                 }
             }
 
             function switchFormat(index, fmt, byUser) {
                 var t = tracks[index];
                 if (!t || (fmt !== 'wav' && fmt !== 'mp3')) return;
-                var wasPlaying = (!audio.paused && !audio.ended && audio.readyState >= 1) ||
-                    (!!loadingKey && playAfterLoad);
-                var pos = isFinite(audio.currentTime) ? audio.currentTime : 0;
-                var hadEnded = ended && index === current;
-                var changed = t.format !== fmt;
+                var prevFormat = t.format;
+                var prevSource = t.source;
+                if (t.format === fmt) {
+                    if (byUser !== false) t.source = 'user';
+                    updateAll();
+                    return;
+                }
                 t.format = fmt;
                 if (byUser !== false) t.source = 'user';
                 if (index === current) {
-                    if (changed && (loadedKey || loadingKey)) {
-                        loadCurrent(hadEnded ? 0 : pos, wasPlaying);
-                    } else {
-                        updateAll();
-                    }
+                    applyCurrentFormatChoice(prevFormat, prevSource);
                 } else {
                     updateAll();
                 }
+            }
+
+            /* A format choice for the current track. If audio is already
+               loaded or loading, move playback to the other format without
+               pausing: the old format keeps sounding until the new one is
+               ready, then the two swap at the same point. */
+            function applyCurrentFormatChoice(prevFormat, prevSource) {
+                var t = track();
+                var targetUrl = bundleUrlFor(t);
+                if (active.loadedKey === targetUrl && active.loadedFmt === t.format) {
+                    cancelIdleHandoff();
+                    updateAll();
+                    return;
+                }
+                if (!active.loadedKey && !active.loadingKey) {
+                    // Nothing has been loaded yet: the choice only updates the UI.
+                    updateAll();
+                    return;
+                }
+                if (!active.loadedKey && active.loadingKey) {
+                    // First load still in progress: retarget it in place.
+                    cancelIdleHandoff();
+                    var pos = pendingSeek !== null ? pendingSeek :
+                        (isFinite(active.el.currentTime) ? active.el.currentTime : 0);
+                    loadCurrent(pos, active.playAfterLoad);
+                    return;
+                }
+                beginHandoff(t.format, prevFormat, prevSource);
+            }
+
+            function cancelIdleHandoff() {
+                if (idle.handoff || idle.loadingKey || idle.loadedKey || idle.blobUrl) clearChannel(idle);
+            }
+
+            function beginHandoff(fmt, prevFormat, prevSource) {
+                var t = track();
+                var targetUrl = bundleUrlFor(t);
+                if (idle.handoff && idle.handoff.url === targetUrl && idle.handoff.trackIndex === current) {
+                    idle.handoff.prevFormat = prevFormat;
+                    idle.handoff.prevSource = prevSource;
+                    updateAll();
+                    return;
+                }
+                clearChannel(idle);
+                idle.handoff = {
+                    url: targetUrl,
+                    fmt: fmt,
+                    title: t.title,
+                    trackIndex: current,
+                    prevFormat: prevFormat,
+                    prevSource: prevSource
+                };
+                idle.loadedKey = '';
+                idle.loadedFmt = '';
+                idle.loadingKey = targetUrl;
+                idle.loadingFmt = fmt;
+                idle.abort = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+                var seq = idle.seq;
+                updateAll();
+                fetchIntoChannel(idle, targetUrl, fmt, t.title, seq, idle.abort ? idle.abort.signal : undefined);
+            }
+
+            function failHandoff(ch, detail) {
+                var h = ch.handoff;
+                clearChannel(ch);
+                if (!h || h.trackIndex !== current) { updateAll(); return; }
+                var t = tracks[h.trackIndex];
+                var restoreFmt = active.loadedFmt || h.prevFormat;
+                t.format = restoreFmt;
+                t.source = h.prevSource;
+                var label = h.fmt === 'wav' ? 'WAV' : 'MP3';
+                var oldLabel = restoreFmt === 'wav' ? 'WAV' : 'MP3';
+                showError('The ' + label + ' file for ' + h.title + ' could not be loaded (' + detail +
+                    '). The ' + oldLabel + (isAudible(active) ? ' keeps playing.' : ' stays selected.'));
+                updateAll();
+            }
+
+            function finishHandoff(ch) {
+                var h = ch.handoff;
+                if (!h || h.trackIndex !== current) { clearChannel(ch); updateAll(); return; }
+                var from = active;
+                var target = ch;
+                if (from === target || !from.loadedKey || !from.blobUrl || from.el.error) {
+                    // Old source is gone: take over the ready target, paused.
+                    target.handoff = null;
+                    target.playAfterLoad = false;
+                    active = target;
+                    idle = from;
+                    if (from && from !== target) clearChannel(from);
+                    try { if (elGains && audioCtx) setActiveGains(); } catch (e) {}
+                    updateAll();
+                    return;
+                }
+                var t = track();
+                var playing = isAudible(from);
+                var pos = isFinite(from.el.currentTime) ? from.el.currentTime : 0;
+                var dur = isFinite(target.el.duration) && target.el.duration > 0 ? target.el.duration : t.seconds;
+                pos = Math.max(0, Math.min(pos, Math.max(0, dur - 0.05)));
+                try { target.el.currentTime = pos; } catch (e) {}
+                target.el.volume = from.el.volume;
+                target.el.muted = from.el.muted;
+                target.handoff = null;
+                target.playAfterLoad = false;
+                clearError();
+                active = target;
+                idle = from;
+                ended = false;
+
+                if (playing) {
+                    var graph = ensureGraph();
+                    if (graph && audioCtx && elGains && elGains.has(from.el) && elGains.has(target.el)) {
+                        resumeAudio();
+                        var now = audioCtx.currentTime;
+                        var fade = SWITCH_FADE;
+                        var gFrom = elGains.get(from.el).gain;
+                        var gTo = elGains.get(target.el).gain;
+                        gFrom.cancelScheduledValues(now);
+                        gTo.cancelScheduledValues(now);
+                        gFrom.setValueAtTime(gFrom.value, now);
+                        gTo.setValueAtTime(0, now);
+                        var p = target.el.play();
+                        if (p && typeof p.catch === 'function') p.catch(function () {});
+                        gFrom.linearRampToValueAtTime(0, now + fade);
+                        gTo.linearRampToValueAtTime(1, now + fade);
+                        var token = ++from.seq;
+                        from.fadeTimer = setTimeout(function () {
+                            from.fadeTimer = null;
+                            if (from.seq !== token) return;
+                            if (active === from) return;
+                            releaseSource(from);
+                        }, fade * 1000 + 50);
+                    } else {
+                        // No Web Audio: make the direct swap as tight as possible.
+                        var p2 = target.el.play();
+                        if (p2 && typeof p2.catch === 'function') p2.catch(function () {});
+                        from.el.pause();
+                        releaseSource(from);
+                    }
+                } else {
+                    target.el.pause();
+                    if (elGains && audioCtx) {
+                        try {
+                            var now2 = audioCtx.currentTime;
+                            var gFrom2 = elGains.get(from.el).gain;
+                            var gTo2 = elGains.get(target.el).gain;
+                            gFrom2.cancelScheduledValues(now2);
+                            gTo2.cancelScheduledValues(now2);
+                            gFrom2.setValueAtTime(0, now2);
+                            gTo2.setValueAtTime(1, now2);
+                        } catch (e) {}
+                    }
+                    releaseSource(from);
+                }
+                updateAll();
             }
 
             /* ---------- Events ---------- */
@@ -923,14 +1231,15 @@
             seek.addEventListener('pointerdown', function () { scrubbing = true; });
             window.addEventListener('pointerup', function () { scrubbing = false; });
             window.addEventListener('pointercancel', function () { scrubbing = false; });
+            document.addEventListener('pointerdown', function () { if (audioCtx) resumeAudio(); });
             seek.addEventListener('input', function () {
                 var val = Number(seek.value);
                 if (!isFinite(val)) return;
                 ended = false;
                 curTimeEl.textContent = fmtTime(val);
-                seek.setAttribute('aria-valuetext', fmtTime(val) + ' of ' + fmtTime(isFinite(audio.duration) && audio.duration > 0 ? audio.duration : track().seconds));
-                if (loadedKey && activeBlobUrl && audio.readyState >= 1) {
-                    try { audio.currentTime = val; } catch (e) {}
+                seek.setAttribute('aria-valuetext', fmtTime(val) + ' of ' + fmtTime(isFinite(active.el.duration) && active.el.duration > 0 ? active.el.duration : track().seconds));
+                if (active.loadedKey && active.blobUrl && active.el.readyState >= 1) {
+                    try { active.el.currentTime = val; } catch (e) {}
                     pendingSeek = null;
                 } else {
                     pendingSeek = val;
@@ -939,32 +1248,12 @@
             seek.addEventListener('change', function () {
                 var val = Number(seek.value);
                 if (isFinite(val)) {
-                    if (loadedKey && activeBlobUrl && audio.readyState >= 1) {
-                        try { audio.currentTime = val; } catch (e) {}
+                    if (active.loadedKey && active.blobUrl && active.el.readyState >= 1) {
+                        try { active.el.currentTime = val; } catch (e) {}
                     } else {
                         pendingSeek = val;
                     }
                 }
-            });
-
-            audio.addEventListener('play', function () { ended = false; updateAll(); });
-            audio.addEventListener('playing', updateAll);
-            audio.addEventListener('pause', updateAll);
-            audio.addEventListener('timeupdate', function () {
-                if (!scrubbing) updateControls();
-                if (audio.paused || audio.ended) updateFormatNotice();
-            });
-            audio.addEventListener('durationchange', updateControls);
-            audio.addEventListener('ended', function () {
-                ended = true;
-                updateAll();
-            });
-            audio.addEventListener('error', function () {
-                if (!audio.getAttribute('src')) return;
-                var t = track();
-                var label = t.format === 'wav' ? 'WAV' : 'MP3';
-                showError('The ' + label + ' file for ' + t.title + ' could not be loaded. Try the other format, or check your connection and reload the page.');
-                updateAll();
             });
 
             /* React to real connection changes while a track is still on
@@ -978,10 +1267,10 @@
 
             function applyAutoQuality(q, forceAll) {
                 autoReason = q.reason;
+                var tNow = track();
+                var prevFormat = tNow.format;
+                var prevSource = forceAll ? 'auto' : tNow.source;
                 var activeChanged = false;
-                var wasPlaying = (!audio.paused && !audio.ended && audio.readyState >= 1) ||
-                    (!!loadingKey && playAfterLoad);
-                var pos = isFinite(audio.currentTime) ? audio.currentTime : 0;
                 for (var i = 0; i < tracks.length; i++) {
                     if (forceAll || tracks[i].source === 'auto') {
                         if (forceAll) tracks[i].source = 'auto';
@@ -991,7 +1280,7 @@
                         }
                     }
                 }
-                if (activeChanged && (loadedKey || loadingKey)) loadCurrent(pos, wasPlaying);
+                if (activeChanged) applyCurrentFormatChoice(prevFormat, prevSource);
                 else updateAll();
             }
 
@@ -1020,21 +1309,31 @@
                     return liveBundleUrl(t, fmt || (tracks[index] && tracks[index].format) || 'wav');
                 },
                 state: function () {
+                    var t = track();
                     return {
                         current: current,
-                        format: track().format,
-                        source: track().source,
+                        format: t.format,
+                        source: t.source,
                         reason: autoReason,
-                        src: audio.currentSrc || audio.src || '',
-                        blob: /^blob:/.test(audio.src || ''),
-                        loadedKey: loadedKey,
-                        loadingKey: loadingKey,
+                        src: active.el.currentSrc || active.el.src || '',
+                        blob: /^blob:/.test(active.el.src || ''),
+                        loadedKey: active.loadedKey,
+                        loadingKey: active.loadingKey,
                         deliveryMode: DELIVERY.mode,
-                        paused: audio.paused,
+                        paused: active.el.paused,
                         ended: ended,
-                        currentTime: audio.currentTime,
-                        duration: audio.duration,
-                        tracks: tracks.map(function (t) { return { id: t.id, format: t.format, source: t.source }; })
+                        currentTime: active.el.currentTime,
+                        duration: active.el.duration,
+                        tracks: tracks.map(function (tr) { return { id: tr.id, format: tr.format, source: tr.source }; }),
+                        activeFormat: active.loadedFmt,
+                        activeSlot: active === chA ? 'a' : 'b',
+                        switching: !!idle.handoff,
+                        switchKey: idle.handoff ? idle.handoff.url : '',
+                        switchingKey: idle.loadingKey,
+                        otherTime: idle.el.currentTime,
+                        otherPaused: idle.el.paused,
+                        otherSlot: idle === chA ? 'a' : 'b',
+                        audioGraph: !!elGains
                     };
                 }
             };

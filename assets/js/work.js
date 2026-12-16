@@ -59,11 +59,16 @@
         },
         {
             id: "ksp-music",
-            title: "KSP — FULL MIXES",
+            title: "KSP",
             tape: "TAPE №014",
-            categories: ["composition"],
-            badge: "Original Score · Full Mixes",
-            teaser: "Three full tracks from the Kerbal Space Programme score, presented as bounced in WAV with a 320 kbps MP3 option for slow or mobile connections.",
+            // Game Sound is included now that the KSP game audio work is finished:
+            // this adds the real KSP card to that category, so the Game Sound
+            // Work-in-Progress panel no longer renders. Its wip-pad artwork and
+            // category entry stay in this file, unchanged, for future use.
+            categories: ["game-sound", "composition"],
+            badge: "Game Audio · Wwise + Original Score",
+            teaser: "A redesign of much of the audio across Kerbal Space Programme in Wwise — sound effects plus original compositions.",
+            art: "game-audio",
             media: "audio",
             published: true
         },
@@ -116,8 +121,9 @@
             title: "KSP",
             tape: "TAPE №013",
             categories: ["studio", "composition"],
-            badge: "Game Audio · Wwise + Score",
-            teaser: "A redesigned set of KSP sound effects implemented in Wwise, plus multiple original compositions.",
+            badge: "Game Audio · Wwise + Original Score",
+            teaser: "A redesign of much of the audio across Kerbal Space Programme in Wwise — sound effects plus original compositions.",
+            art: "game-audio",
             media: "video",
             published: false
         }
@@ -186,18 +192,51 @@
                '" preserveAspectRatio="none" style="height:76px" shape-rendering="crispEdges" role="img" aria-label="Waveform of the full Affection mix">' + rects + '</svg>';
     }
 
+    /* ---------------- Game-audio icon (KSP card) ----------------
+       Amber line art in the waveform card's style: a game controller with
+       level bars on both sides, so the card reads as game audio at a glance. */
+    function gameAudioCard() {
+        return '<svg class="w-full px-8" viewBox="0 0 400 72" preserveAspectRatio="xMidYMid meet" style="height:76px" role="img" aria-label="Game controller with audio level bars">' +
+            '<g fill="#e8a33d" opacity="0.85">' +
+                '<rect x="64" y="33" width="7" height="18" rx="1"/>' +
+                '<rect x="76" y="25" width="7" height="34" rx="1"/>' +
+                '<rect x="88" y="14" width="7" height="54" rx="1"/>' +
+                '<rect x="100" y="24" width="7" height="36" rx="1"/>' +
+                '<rect x="112" y="34" width="7" height="16" rx="1"/>' +
+                '<rect x="281" y="34" width="7" height="16" rx="1"/>' +
+                '<rect x="293" y="24" width="7" height="36" rx="1"/>' +
+                '<rect x="305" y="14" width="7" height="54" rx="1"/>' +
+                '<rect x="317" y="25" width="7" height="34" rx="1"/>' +
+                '<rect x="329" y="33" width="7" height="18" rx="1"/>' +
+            '</g>' +
+            '<path d="M166 18 H234 C246 18 253 27 255 39 L258 50 C260 56 256 60 250 58 L236 53 C232 51.5 229 50.5 224 50.5 H176 C171 50.5 168 51.5 164 53 L150 58 C144 60 140 56 142 50 L145 39 C147 27 154 18 166 18 Z" fill="none" stroke="#e8a33d" stroke-width="2.6" stroke-linejoin="round"/>' +
+            '<g fill="#e8a33d" opacity="0.85">' +
+                '<rect x="160" y="31.5" width="20" height="5" rx="1"/>' +
+                '<rect x="167.5" y="24" width="5" height="20" rx="1"/>' +
+                '<circle cx="225" cy="31" r="3.2"/>' +
+                '<circle cx="234" cy="38" r="3.2"/>' +
+            '</g>' +
+        '</svg>';
+    }
+
+    /* Icon artwork keyed by a project's optional `art` field. */
+    var CARD_ART = {
+        "game-audio": gameAudioCard
+    };
+
     /* ---------------- Card markup ---------------- */
-    function projectCard(p, cat) {
+    function projectCard(p, cat, isRepeat) {
         // index.html sits at the site root and the project pages live in
         // work/ — both parts of the href are relative to the root.
         var href = p.published ? ("work/work-" + p.id + ".html") : ("drafts/" + p.id + ".html");
         var isDraft = !p.published;
         var tall = p.media === "audio";
         return (
-            '<article class="sprocket-card overflow-hidden card-hover showcase-card" data-category="' + cat.slug + '">' +
+            '<article class="sprocket-card overflow-hidden card-hover showcase-card" data-category="' + cat.slug + '"' + (isRepeat ? ' data-repeat="true"' : '') + '>' +
                 '<div class="sprocket-strip"></div>' +
                 '<div class="' + (tall ? "w-full py-10" : "aspect-video w-full") + ' showcase-media bg-stage-black border-y border-reel-border flex flex-col items-center justify-center gap-2 text-tape-cream-dim">' +
-                    (p.media === "audio" && WAVEFORMS[p.id] ? waveformCard(WAVEFORMS[p.id]) :
+                    (p.art && CARD_ART[p.art] ? CARD_ART[p.art]() :
+                        p.media === "audio" && WAVEFORMS[p.id] ? waveformCard(WAVEFORMS[p.id]) :
                         '<i class="fas ' + (p.media === "video" ? "fa-clapperboard" : "fa-compact-disc") + ' text-3xl"></i>') +
                     '<a class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim hover:text-vu-amber hover:underline" href="' + href + '" ' + (isDraft ? 'title="Draft preview — local only"' : '') + '>' + (p.media === "video" ? "Watch" : "Listen") + '</a>' +
                 '</div>' +
@@ -221,10 +260,16 @@
         var grid = document.getElementById("showcaseGrid");
         if (!grid) return;
         var html = "";
+        var seen = {};
         CATEGORIES.forEach(function (cat) {
             var pub = PROJECTS.filter(function (p) { return p.published && p.categories.indexOf(cat.slug) !== -1; });
-            // A project may own two cards (one per category) — same page, two listings.
-            pub.forEach(function (p) { html += projectCard(p, cat); });
+            // A project may own two cards (one per category) — same page, two
+            // listings. Repeats carry data-repeat so the All view shows each
+            // project once; category filters still show their own card.
+            pub.forEach(function (p) {
+                html += projectCard(p, cat, !!seen[p.id]);
+                seen[p.id] = true;
+            });
             // No published work in this category? Show the WORK IN PROGRESS
             // panel — in every environment, not just the deployed site.
             // Drafts stay openable directly via drafts/<id>.html but never

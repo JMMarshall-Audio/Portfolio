@@ -3124,7 +3124,9 @@
             function applyFilter(index) {
                 const filter = filters[index];
                 cards.forEach(card => {
-                    const show = filter === 'all' || card.dataset.category === filter;
+                    const show = filter === 'all'
+                        ? card.dataset.repeat !== 'true'
+                        : card.dataset.category === filter;
                     const wasHidden = card.style.display === 'none';
                     card.style.display = show ? '' : 'none';
                     if (show && wasHidden && !reduceMotion) {
