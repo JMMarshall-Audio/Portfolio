@@ -910,6 +910,62 @@
 </head>
 <body class="bg-stage-black text-tape-cream font-body">
 
+    <!-- Hero poster is served encrypted (JMPROT01). Start fetching and decrypting it
+         at the top of the body so the poster appears as early as possible. -->
+    <script>
+        (function () {
+            const POSTER_ENC_URL = 'assets/images/hero-poster.jpg.enc';
+            const KEY_URL = (function () {
+                const m = location.search.match(/[?&]keysvc=([^&]+)/);
+                return m ? decodeURIComponent(m[1])
+                    : 'https://jm-portfolio-key-service.jmmarshall.workers.dev/key';
+            })();
+            async function decryptPosterBundle(buffer, passphrase) {
+                const bytes = new Uint8Array(buffer);
+                if (bytes.length < 38 || new TextDecoder().decode(bytes.slice(0, 8)) !== 'JMPROT01') {
+                    throw new Error('not a JMPROT01 bundle');
+                }
+                if (((bytes[8] << 8) | bytes[9]) !== 1) throw new Error('bad bundle version');
+                const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+                const key = await crypto.subtle.deriveKey(
+                    { name: 'PBKDF2', salt: bytes.slice(10, 26), iterations: 250000, hash: 'SHA-256' },
+                    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+                return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(26, 38) }, key, bytes.slice(38));
+            }
+            window.__jmHeroPosterReady = (async function () {
+                try {
+                    let passphrase = null;
+                    try { passphrase = sessionStorage.getItem('jm-media-key'); } catch (e) {}
+                    const keyPromise = passphrase
+                        ? Promise.resolve(passphrase)
+                        : fetch(KEY_URL, { credentials: 'omit' }).then(function (r) {
+                            if (!r.ok) throw new Error('Key service HTTP ' + r.status);
+                            return r.text();
+                        }).then(function (t) { return t.trim(); });
+                    const encPromise = fetch(POSTER_ENC_URL);
+                    const results = await Promise.all([keyPromise, encPromise]);
+                    const pass = results[0];
+                    const res = results[1];
+                    if (!res.ok) throw new Error('Poster HTTP ' + res.status);
+                    if (pass) { try { sessionStorage.setItem('jm-media-key', pass); } catch (e) {} }
+                    const plain = await decryptPosterBundle(await res.arrayBuffer(), pass);
+                    const url = URL.createObjectURL(new Blob([plain], { type: 'image/jpeg' }));
+                    window.__jmHeroPosterUrl = url;
+                    const applyPoster = function () {
+                        const v = document.getElementById('heroVideo');
+                        if (v) { v.poster = url; v.setAttribute('poster', url); }
+                    };
+                    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyPoster, { once: true });
+                    else applyPoster();
+                    return url;
+                } catch (err) {
+                    console.warn('hero poster unavailable:', err);
+                    return null;
+                }
+            })();
+        })();
+    </script>
+
     <!-- No-JS fallback: served only when JavaScript is disabled/failed.
          The hero and copy below still read fine without JS; everything that
          genuinely needs it (the reel, certification, the checklist) explains
@@ -920,7 +976,7 @@
             <p style="margin:0 0 10px">Most of this site still reads without JavaScript, but some things can't work here:</p>
             <ul style="margin:0 0 10px;padding-left:20px">
                 <li>The hero reel can't play (it is served encrypted and needs in-browser decryption).</li>
-                <li>The degree certificate can't be opened (same reason).</li>
+                <li>The certificates and CV can't be opened (same reason).</li>
                 <li>Contact isn't affected — email works fine without it.</li>
             </ul>
             <p style="margin:0">Turn JavaScript on to unlock those, or simply email:
@@ -1011,11 +1067,12 @@
     <section id="home" class="hero-min-h flex items-center justify-center pt-20 pb-24 relative overflow-hidden">
         <!-- Background reel video — plays once on load (muted), then fades
              out to reveal the amber glow layer below. The poster is a real
-             first-frame grab (hero-poster.jpg) so the hero looks finished
-             the instant the page paints; upload it to the R2 bucket next to
-             the reel. V1.2.1: autoplay moved out of the attribute into the
-             TC-preroll gate (see script), which pre-loads the whole reel as
-             a blob and only streams from the source as a fallback. -->
+             first-frame grab, served encrypted as hero-poster.jpg.enc and
+             decrypted at the top of the page so the hero looks finished as
+             soon as the key arrives. V1.2.1: autoplay moved out of the
+             attribute into the TC-preroll gate (see script), which pre-loads
+             the whole reel as a blob and only streams from the source as a
+             fallback. -->
         <!-- Fullscreen shell: the reel is contained 1:1 (never cropped), with a
              live blurred ambient copy of the footage filling the bands that
              would otherwise letterbox black — edge-to-edge without crop. -->
@@ -1024,10 +1081,11 @@
             <!-- V1.2.2: the reel ships ENCRYPTED (hero-reel.mp4.enc, JMPROT01 —
                  same format as the certificate). The loader below decrypts it
                  in memory before play; nothing plaintext is ever published.
-                 The poster stays a plain image — it's a publicity frame. -->
+                 The hero poster is also a JMPROT01 bundle (hero-poster.jpg.enc);
+                 the early script at the top of <body> decrypts it to a blob URL
+                 and sets it as the poster as soon as the page loads. -->
             <video id="heroVideo" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
-                muted playsinline preload="metadata"
-                poster="assets/images/hero-poster.jpg">
+                muted playsinline preload="metadata">
                 <source src="https://pub-c5a47ef904124b74a0eb5c45a11c76ad.r2.dev/hero-reel.mp4.enc" type="video/mp4">
             </video>
             <!-- In-fullscreen loading readout — a twin of the preroll readout.
@@ -1118,11 +1176,10 @@
                     <a href="#work" class="px-8 py-3 btn-amber rounded-none">
                         View Work
                     </a>
-                    <!-- The CV lives in the deployed GitHub tree — this
-                             link views it in a new tab. -->
-                    <a href="cv.pdf" target="_blank" rel="noopener" class="px-8 py-3 btn-outline rounded-none">
-                        View CV
-                    </a>
+                    <!-- CV is served encrypted and opened in the protected viewer. -->
+                    <button type="button" data-protected="cv.pdf.enc"
+                        data-protected-name="cv.pdf" data-protected-kind="pdf"
+                        class="px-8 py-3 btn-outline rounded-none">View CV</button>
                 </div>
 
                 <div class="mt-12 flex justify-center space-x-6 text-xl">
