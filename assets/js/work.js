@@ -59,7 +59,7 @@
         },
         {
             id: "ksp-music",
-            title: "KSP",
+            title: "KERBAL SPACE PROGRAMME — GAME AUDIO",
             tape: "TAPE №014",
             // Game Sound is included now that the KSP game audio work is finished:
             // this adds the real KSP card to that category, so the Game Sound
@@ -67,7 +67,7 @@
             // category entry stay in this file, unchanged, for future use.
             categories: ["game-sound", "composition"],
             badge: "Game Audio · Wwise + Original Score",
-            teaser: "A redesign of much of the audio across Kerbal Space Programme in Wwise — sound effects plus original compositions.",
+            teaser: "Sourced sound effects, recorded Foley and dialogue, a Wwise audio redesign across much of the game, and an original score.",
             art: "game-audio",
             media: "audio",
             published: true
@@ -118,11 +118,11 @@
         },
         {
             id: "ksp",
-            title: "KSP",
+            title: "KERBAL SPACE PROGRAMME — GAME AUDIO",
             tape: "TAPE №013",
             categories: ["studio", "composition"],
             badge: "Game Audio · Wwise + Original Score",
-            teaser: "A redesign of much of the audio across Kerbal Space Programme in Wwise — sound effects plus original compositions.",
+            teaser: "Sourced sound effects, recorded Foley and dialogue, a Wwise audio redesign across much of the game, and an original score.",
             art: "game-audio",
             media: "video",
             published: false
@@ -193,28 +193,24 @@
     }
 
     /* ---------------- Game-audio icon (KSP card) ----------------
-       Amber line art in the waveform card's style: a game controller with
-       level bars on both sides, so the card reads as game audio at a glance. */
+       Amber line art in the waveform card's style: a rocket with sound
+       waves on both sides, so the card reads as game audio at a glance. */
     function gameAudioCard() {
-        return '<svg class="w-full px-8" viewBox="0 0 400 72" preserveAspectRatio="xMidYMid meet" style="height:76px" role="img" aria-label="Game controller with audio level bars">' +
-            '<g fill="#e8a33d" opacity="0.85">' +
-                '<rect x="64" y="33" width="7" height="18" rx="1"/>' +
-                '<rect x="76" y="25" width="7" height="34" rx="1"/>' +
-                '<rect x="88" y="14" width="7" height="54" rx="1"/>' +
-                '<rect x="100" y="24" width="7" height="36" rx="1"/>' +
-                '<rect x="112" y="34" width="7" height="16" rx="1"/>' +
-                '<rect x="281" y="34" width="7" height="16" rx="1"/>' +
-                '<rect x="293" y="24" width="7" height="36" rx="1"/>' +
-                '<rect x="305" y="14" width="7" height="54" rx="1"/>' +
-                '<rect x="317" y="25" width="7" height="34" rx="1"/>' +
-                '<rect x="329" y="33" width="7" height="18" rx="1"/>' +
+        return '<svg class="w-full px-8" viewBox="0 0 400 72" preserveAspectRatio="xMidYMid meet" style="height:76px" role="img" aria-label="Rocket with sound waves">' +
+            '<g fill="none" stroke="#e8a33d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85">' +
+                '<path d="M188 62 L188 28 L200 12 L212 28 L212 62 Z"/>' +
+                '<path d="M200 12 L194 22 L206 22 Z" fill="#e8a33d" stroke="none" opacity="0.85"/>' +
+                '<path d="M188 54 L174 62 L188 62 Z"/>' +
+                '<path d="M212 54 L226 62 L212 62 Z"/>' +
+                '<circle cx="200" cy="36" r="4"/>' +
             '</g>' +
-            '<path d="M166 18 H234 C246 18 253 27 255 39 L258 50 C260 56 256 60 250 58 L236 53 C232 51.5 229 50.5 224 50.5 H176 C171 50.5 168 51.5 164 53 L150 58 C144 60 140 56 142 50 L145 39 C147 27 154 18 166 18 Z" fill="none" stroke="#e8a33d" stroke-width="2.6" stroke-linejoin="round"/>' +
-            '<g fill="#e8a33d" opacity="0.85">' +
-                '<rect x="160" y="31.5" width="20" height="5" rx="1"/>' +
-                '<rect x="167.5" y="24" width="5" height="20" rx="1"/>' +
-                '<circle cx="225" cy="31" r="3.2"/>' +
-                '<circle cx="234" cy="38" r="3.2"/>' +
+            '<g fill="none" stroke="#e8a33d" stroke-width="2.2" stroke-linecap="round" opacity="0.85">' +
+                '<path d="M170 30 q -10 0 -10 8"/>' +
+                '<path d="M160 24 q -14 0 -14 12"/>' +
+                '<path d="M150 18 q -18 0 -18 16"/>' +
+                '<path d="M230 30 q 10 0 10 8"/>' +
+                '<path d="M240 24 q 14 0 14 12"/>' +
+                '<path d="M250 18 q 18 0 18 16"/>' +
             '</g>' +
         '</svg>';
     }
