@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<!--
+    JOSEPH MARSHALL — Work Project Page: Avatar — Sound Redesign
+    Companion page to index.html — same design system (stage-black ground,
+    vu-amber accents, Bebas Neue / Inter / IBM Plex Mono, tape/slate theming).
+
+    A single scene from Avatar: The Last Airbender, redesigned from the ground
+    up: recorded dialogue and Foley, sourced sound effects and music, mixed
+    together. The music is a royalty-free track for now; the score block stays
+    open for an original score later.
+
+    Video delivery (same pattern as the KSP sound-effects video): encrypted
+    JMPROT01 (AES-256-GCM) bundles on Cloudflare R2 under avatar/v1/ — 1080p
+    and 720p copies, with and without music. The page fetches the bundle and
+    the key from the Worker key service, decrypts in memory and plays a
+    RAM-only blob URL. No plain video file is published. The video auto-loads
+    with the native player and does not autoplay sound. The light 720p copy is
+    chosen on data saver or a slow connection (same thresholds as the KSP
+    player, with a small R2 range probe when connection information is
+    missing). The audio stream is copied unchanged from the 1080p copy. A
+    visible line appears only when the light copy is used. No right-click
+    blocking and no download link.
+
+    Localhost-only test fallback: on http://localhost / 127.0.0.1 the page
+    reads local test bundles and a local test key from the git-ignored folder
+    ../local-audio/avatar/local-test/. The live site never uses that path.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="color-scheme" content="dark">
+    <title>Avatar — Sound Redesign · Joseph Marshall</title>
+    <meta name="description" content="Avatar: The Last Airbender — a single scene redesigned from the ground up by Joseph Marshall: recorded dialogue and Foley, sourced sound effects and music, mixed together.">
+    <meta property="og:title" content="Avatar — Sound Redesign · Joseph Marshall">
+    <meta property="og:description" content="A single scene from Avatar: The Last Airbender, redesigned from the ground up — recorded dialogue and Foley, sourced effects and music, mixed.">
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230c0c0b'/%3E%3Cpath d='M8 34h7l5-14 7 26 6-20 4 8h19' stroke='%23e8a33d' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <link rel="stylesheet" href="../assets/css/tailwind.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* ---------- Base (matches main site) ---------- */
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0c0c0b;
+        }
+        .project-hero {
+            min-height: 60vh;
+            min-height: 60svh;
+            padding-top: 10rem;
+        }
+        .slate-stripe {
+            background: repeating-linear-gradient(-35deg, #ede6d6 0px, #ede6d6 22px, #17160f 22px, #17160f 44px);
+            height: 10px;
+        }
+        .slate-header { border: 1px solid #2b2925; background: #141310; }
+        .hairline { height: 1px; background: #2b2925; }
+        .grain-overlay {
+            position: fixed; inset: 0; z-index: 999; pointer-events: none;
+            opacity: 0.05; mix-blend-mode: overlay;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        .sprocket-card {
+            position: relative;
+            background: #161513;
+            border: 1px solid #2b2925;
+            overflow-wrap: break-word;
+        }
+        .sprocket-strip {
+            width: 100%; height: 14px;
+            background-image: radial-gradient(circle, #0c0c0b 3.5px, transparent 3.6px);
+            background-size: 22px 14px; background-position: 11px center;
+            background-color: #201e1a; background-repeat: repeat-x;
+        }
+        .journal-card { border-left: 3px solid #e8a33d; }
+        .journal-card.tag-dlg { border-left-color: #f5c87a; }
+        .journal-card.tag-sfx { border-left-color: #5fae9e; }
+        .journal-card.tag-mus { border-left-color: #ede6d6; }
+        .btn-amber { background: #e8a33d; color: #0c0c0b; font-weight: 600; transition: all 0.2s ease; }
+        .btn-amber:hover { box-shadow: 0 0 0 2px #e8a33d, 0 0 22px rgba(232,163,61,0.4); transform: translateY(-1px); }
+        .btn-outline { border: 2px solid #e8a33d; color: #e8a33d; transition: all 0.2s ease; }
+        .btn-outline:hover { background: #e8a33d; color: #0c0c0b; transform: translateY(-1px); }
+        .card-hover { transition: all 0.25s ease; border-color: #2b2925; }
+        .card-hover:hover { border-color: #e8a33d; transform: translateY(-4px); }
+        .timecode-display { font-variant-numeric: tabular-nums; letter-spacing: 0.08em; }
+        .rec-dot {
+            display: inline-block; width: 9px; height: 9px; border-radius: 9999px;
+            background: #5fae9e; box-shadow: 0 0 8px 1px rgba(95,174,158,0.6); flex-shrink: 0;
+        }
+        .tap-expand { position: relative; }
+        .tap-expand::after { content: ""; position: absolute; inset: -8px; }
+        .text-tape-cream { color: #ede6d6 !important; }
+        .text-tape-cream-dim { color: #a8a294 !important; }
+        .text-vu-amber { color: #e8a33d !important; }
+        .visually-hidden {
+            position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+        }
+        a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #e8a33d; outline-offset: 3px; }
+        .skip-link:focus { top: 12px !important; }
+
+        .avatar-hero-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 8.4vw, 6.25rem);
+            line-height: 0.95;
+            letter-spacing: 0.02em;
+            margin-bottom: 1rem;
+        }
+
+        /* ---------- Section header ---------- */
+        .section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+        .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(1.65rem, 4vw, 2.25rem); letter-spacing: 0.03em; line-height: 1; margin: 0; }
+        .section-intro { color: #a8a294; font-size: 0.9rem; line-height: 1.65; max-width: 46rem; margin: 0 0 1.5rem; }
+        .section-intro strong { color: #ede6d6; font-weight: 600; }
+
+        /* ---------- Video player ---------- */
+        .sfx-frame {
+            position: relative; width: 100%; aspect-ratio: 16 / 9;
+            background: #0c0c0b; border: 1px solid #2b2925; overflow: hidden;
+        }
+        .sfx-video { display: block; width: 100%; height: 100%; background: #000; }
+        .sfx-video[hidden], .sfx-placeholder[hidden] { display: none; }
+        .sfx-placeholder {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 0.9rem;
+            padding: 1rem; text-align: center;
+            background: rgba(12,12,11,0.88);
+        }
+        .sfx-play-btn { min-width: 9rem; }
+        .sfx-status {
+            margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 0.66rem;
+            letter-spacing: 0.05em; color: #a8a294; line-height: 1.5; max-width: 30rem;
+        }
+        .sfx-play-btn[hidden] { display: none; }
+        .sfx-quality-note {
+            margin: 0.75rem 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem;
+            letter-spacing: 0.03em; color: #a8a294; line-height: 1.5;
+        }
+        .sfx-quality-note[hidden] { display: none; }
+        .player-error { margin: 0.9rem 0 0; padding: 0.65rem 0.85rem; border-left: 3px solid #c1272d; background: rgba(193,39,45,0.12); color: #ede6d6; font-size: 0.83rem; line-height: 1.5; }
+        .player-error[hidden] { display: none; }
+        .play-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+            min-width: 7.25rem; min-height: 2.75rem; padding: 0.7rem 1.15rem;
+            background: #e8a33d; color: #0c0c0b; border: 1px solid #e8a33d;
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.13em; cursor: pointer; transition: all 0.2s ease;
+        }
+        .play-btn:hover { box-shadow: 0 0 0 2px #e8a33d, 0 0 18px rgba(232,163,61,0.32); }
+
+        /* ---------- Music toggle ---------- */
+        .music-row {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem;
+            margin-top: 1rem;
+        }
+        .music-toggle { display: inline-flex; border: 1px solid #2b2925; background: #0c0c0b; }
+        .music-btn {
+            background: transparent; border: 0; min-height: 2.5rem; padding: 0.5rem 0.95rem;
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.66rem; text-transform: uppercase;
+            letter-spacing: 0.08em; color: #a8a294; cursor: pointer; transition: all 0.2s ease; line-height: 1.25;
+        }
+        .music-btn + .music-btn { border-left: 1px solid #2b2925; }
+        .music-btn:hover { color: #ede6d6; }
+        .music-btn.is-active { background: #e8a33d; color: #0c0c0b; font-weight: 600; }
+        .music-hint { font-family: 'IBM Plex Mono', monospace; font-size: 0.64rem; letter-spacing: 0.05em; color: #a8a294; line-height: 1.5; }
+
+        /* ---------- Layer header chips ---------- */
+        .layer-chip {
+            font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+            letter-spacing: 0.25em; text-transform: uppercase;
+            color: #a8a294;
+        }
+
+        /* ---------- FUTURE SCORE — visibly not written yet ---------- */
+        .future-score {
+            border: 1px solid #8a6a34;
+            background:
+                repeating-linear-gradient(-45deg, rgba(232,163,61,0.03) 0 12px, transparent 12px 24px),
+                #131210;
+        }
+        .future-score .score-ghost {
+            /* empty stave — five silent lines, deliberately blank */
+            display: block; width: 100%; height: 56px; opacity: 0.35;
+        }
+        .ghost-line { stroke: #57534a; stroke-width: 1; }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .rec-dot { animation: none !important; }
+            * { transition: none !important; }
+        }
+    </style>
+    <link rel="stylesheet" href="../assets/css/motion.css">
+</head>
+<body class="bg-stage-black text-tape-cream font-body">
+
+    <noscript>
+        <div style="max-width:760px;margin:48px auto;padding:24px;border:1px solid #2b2925;background:#161513;color:#ede6d6;font-family:Georgia,serif;line-height:1.6">
+            <p style="font-family:monospace;letter-spacing:.12em;color:#e8a33d;text-transform:uppercase;margin:0 0 10px">JAVASCRIPT IS OFF</p>
+            <p style="margin:0 0 10px">The video player on this page needs JavaScript to play the scene. Everything else on the page still reads fine.</p>
+            <p style="margin:0">Turn JavaScript on to watch, or email <a style="color:#e8a33d" href="mailto:JMMarshall.Audio@proton.me">JMMarshall.Audio@proton.me</a>.</p>
+        </div>
+    </noscript>
+
+    <a href="#result" class="skip-link" style="position:fixed;top:-60px;left:12px;z-index:2000;padding:10px 16px;background:#e8a33d;color:#0c0c0b;font-family:'IBM Plex Mono',monospace;font-size:13px;border-radius:4px;transition:top .2s ease"
+       onfocus="this.style.top='12px'" onblur="this.style.top='-60px'">Skip to the video</a>
+    <div class="grain-overlay" aria-hidden="true"></div>
+
+    <!-- ============ NAV (matches main site) ============ -->
+    <nav class="fixed top-0 w-full bg-stage-black/95 backdrop-blur-md border-b border-reel-border z-50" aria-label="Primary">
+        <div class="container mx-auto px-6 py-3">
+            <div class="flex justify-between items-center">
+                <a href="../index.html" class="font-display text-2xl tracking-wide text-tape-cream">JOSEPH <span class="text-vu-amber">MARSHALL</span></a>
+                <ul class="hidden md:flex space-x-8 font-mono text-xs uppercase tracking-widest">
+                    <li><a href="../index.html" class="hover:text-vu-amber transition">Home</a></li>
+                    <li><a href="../index.html#work" class="text-vu-amber" aria-current="page">Work</a></li>
+                    <li><a href="../index.html#skills" class="hover:text-vu-amber transition">Skills</a></li>
+                    <li><a href="../index.html#education" class="hover:text-vu-amber transition">Education &amp; Qualifications</a></li>
+                    <li><a href="../index.html#contact" class="hover:text-vu-amber transition">Contact</a></li>
+                </ul>
+                <span class="md:hidden font-mono text-xs uppercase tracking-widest text-vu-amber">SC. 02 · WORK</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ============ PAGE HERO ============ -->
+    <header id="top" class="project-hero flex items-end pb-10 relative overflow-hidden">
+        <div class="absolute inset-0 pointer-events-none" aria-hidden="true"
+             style="background:
+                 radial-gradient(ellipse at top left, rgba(95,174,158,0.08) 0%, transparent 50%),
+                 radial-gradient(ellipse at bottom right, rgba(232,163,61,0.09) 0%, transparent 50%);"></div>
+
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="max-w-5xl mx-auto">
+                <nav class="flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-6" aria-label="Breadcrumb">
+                    <a href="../index.html#work" class="hover:text-vu-amber transition"><i class="fas fa-arrow-left mr-2" aria-hidden="true"></i>Back to Work</a>
+                </nav>
+
+                <div class="flex flex-wrap items-center gap-3 mb-4 font-mono text-xs uppercase tracking-widest">
+                    <span class="text-vu-amber">TAPE №011</span>
+                    <span class="px-2 py-0.5 bg-vu-amber/10 text-vu-amber">Studio &amp; Sound Design</span>
+                    <span class="text-tape-cream-dim hidden sm:inline">COMPLETE REDESIGN · MIXED</span>
+                    <span class="ml-auto hidden sm:flex items-center gap-2 text-tape-cream-dim">
+                        <span class="rec-dot animate-blink"></span>
+                        <span class="timecode-display text-vu-amber" data-timecode>00:00:00:00</span>
+                    </span>
+                </div>
+
+                <h1 class="avatar-hero-title">AVATAR</h1>
+                <p class="text-lg md:text-xl text-vu-amber font-mono mb-4">Sound Redesign · Dialogue, Foley, Effects &amp; Music</p>
+                <p class="text-base md:text-lg text-tape-cream-dim max-w-3xl leading-relaxed mb-4">
+                    A single scene from Avatar: The Last Airbender, redesigned from the ground up.
+                    I recorded the dialogue and Foley, sourced the sound effects and the music, and mixed everything together.
+                </p>
+                <p class="font-mono text-xs text-vu-amber tracking-widest uppercase mb-8">
+                    The music is a royalty-free track for now. I plan to compose an original score later.
+                </p>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl">
+                    <div class="sprocket-card p-4 journal-card">
+                        <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-1">Role</p>
+                        <p class="font-mono text-sm text-vu-amber">Complete Sound Redesign</p>
+                    </div>
+                    <div class="sprocket-card p-4 journal-card tag-dlg">
+                        <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-1">Recorded</p>
+                        <p class="font-mono text-sm text-vu-amber">Dialogue · Foley</p>
+                    </div>
+                    <div class="sprocket-card p-4 journal-card tag-sfx">
+                        <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-1">Sourced</p>
+                        <p class="font-mono text-sm text-vu-amber">Effects · Music, then mixed</p>
+                    </div>
+                    <div class="sprocket-card p-4 journal-card tag-mus">
+                        <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-1">Music</p>
+                        <p class="font-mono text-sm text-vu-amber">Royalty-free track for now</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="absolute left-0 right-0 bottom-0 h-32 pointer-events-none z-[2]"
+             style="background: linear-gradient(to bottom, rgba(12,12,11,0) 0%, rgba(12,12,11,0.5) 55%, #0c0c0b 85%);" aria-hidden="true"></div>
+    </header>
+
+    <!-- ============ THE RESULT — final mixed scene ============ -->
+    <section id="result" class="pb-20 relative" aria-labelledby="resultH">
+        <div class="container mx-auto px-6">
+            <div class="max-w-5xl mx-auto">
+                <div class="sprocket-card overflow-hidden journal-card">
+                    <div class="sprocket-strip"></div>
+                    <div class="p-4 sm:p-6 md:p-8">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                            <h2 id="resultH" class="section-title">THE RESULT</h2>
+                            <span class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim">Original clip audio removed · redesigned from scratch</span>
+                        </div>
+
+                        <div class="sfx-frame" id="avatarFrame">
+                            <video id="avatarVideo" class="sfx-video" controls playsinline preload="metadata" controlslist="nodownload" hidden aria-label="Avatar: The Last Airbender sound redesign"></video>
+                            <div class="sfx-placeholder" id="avatarPlaceholder">
+                                <p class="sfx-status" id="avatarStatus" role="status" aria-live="polite">Loading the video…</p>
+                                <button type="button" id="avatarRetryBtn" class="play-btn sfx-play-btn" hidden>Retry</button>
+                            </div>
+                        </div>
+
+                        <div class="music-row">
+                            <div class="music-toggle" role="group" aria-label="Music version">
+                                <button type="button" class="music-btn is-active" data-music="music" aria-pressed="true">With music</button>
+                                <button type="button" class="music-btn" data-music="nomusic" aria-pressed="false">Without music</button>
+                            </div>
+                            <span class="music-hint">The same scene, with the mix or without the music.</span>
+                        </div>
+
+                        <p id="avatarQualityNote" class="sfx-quality-note" hidden>Lighter video for a slow or data-saving connection · audio unchanged.</p>
+                        <p id="avatarError" class="player-error" role="alert" hidden></p>
+
+                        <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mt-5">
+                            4:21 · One scene from Avatar: The Last Airbender · Final mix: dialogue, Foley, effects and music mixed together.
+                        </p>
+                    </div>
+                    <div class="sprocket-strip"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ LAYERS ============ -->
+    <section class="py-24 bg-reel-card/30" aria-labelledby="layersH">
+        <div class="container mx-auto px-6">
+            <div class="max-w-5xl mx-auto">
+                <div class="section-head">
+                    <div class="slate-header px-4 py-2 font-mono text-xs text-vu-amber whitespace-nowrap">SC. 02</div>
+                    <h2 id="layersH" class="section-title">THE LAYERS</h2>
+                </div>
+
+                <div class="space-y-8">
+
+                    <!-- Layer: dialogue & Foley -->
+                    <article class="sprocket-card card-hover p-6 md:p-8 journal-card tag-dlg">
+                        <span class="layer-chip">LAYER 01</span>
+                        <h3 class="text-xl font-semibold mt-2 mb-3">Dialogue &amp; Foley — recorded</h3>
+                        <p class="text-tape-cream-dim text-sm leading-relaxed mb-0">
+                            I recorded the dialogue and Foley for the scene.
+                        </p>
+                    </article>
+
+                    <!-- Layer: effects & ambience -->
+                    <article class="sprocket-card card-hover p-6 md:p-8 journal-card tag-sfx">
+                        <span class="layer-chip">LAYER 02</span>
+                        <h3 class="text-xl font-semibold mt-2 mb-3">Effects &amp; ambience — sourced</h3>
+                        <p class="text-tape-cream-dim text-sm leading-relaxed mb-0">
+                            I sourced the sound effects for the scene.
+                        </p>
+                    </article>
+
+                    <!-- Layer: music (as currently used) -->
+                    <article class="sprocket-card card-hover p-6 md:p-8 journal-card tag-mus">
+                        <span class="layer-chip">LAYER 03</span>
+                        <h3 class="text-xl font-semibold mt-2 mb-3">Music — sourced, <em>for now</em></h3>
+                        <p class="text-tape-cream-dim text-sm leading-relaxed mb-0">
+                            The music is a royalty-free track for now. I plan to compose an original score later.
+                            Use the toggle above to hear the same scene without music.
+                        </p>
+                    </article>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ FUTURE SCORE — visibly unwritten ============
+         ACTIVATION (when composed):
+         1. Replace the ghost stave with a real player and the score's
+            story (composition notes, credit, duration badge).
+         2. Change .future-score to .future-score.is-live (styling upgrades it)
+            and drop the "NOT YET COMPOSED" stamp.
+    ===================================================== -->
+    <section class="py-24" aria-labelledby="scoreH">
+        <div class="container mx-auto px-6">
+            <div class="max-w-5xl mx-auto">
+                <div class="section-head">
+                    <div class="slate-header px-4 py-2 font-mono text-xs text-vu-amber whitespace-nowrap">SC. 03</div>
+                    <h2 id="scoreH" class="section-title">THE SCORE — TO COME</h2>
+                </div>
+
+                <div class="future-score p-6 md:p-10">
+                    <div class="flex flex-wrap items-center gap-3 mb-6">
+                        <span class="px-2 py-1 font-mono text-[10px] tracking-[0.25em] uppercase border border-vu-amber/50 text-vu-amber">NOT YET COMPOSED</span>
+                        <span class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim">Original score planned for later</span>
+                    </div>
+
+                    <svg class="score-ghost" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 600 56">
+                        <line x1="0" y1="12" x2="600" y2="12" class="ghost-line"/>
+                        <line x1="0" y1="22" x2="600" y2="22" class="ghost-line"/>
+                        <line x1="0" y1="32" x2="600" y2="32" class="ghost-line"/>
+                        <line x1="0" y1="42" x2="600" y2="42" class="ghost-line"/>
+                        <line x1="0" y1="52" x2="600" y2="52" class="ghost-line"/>
+                    </svg>
+
+                    <p class="text-tape-cream-dim text-sm leading-relaxed mt-6 mb-0">
+                        The music is a royalty-free track for now. I plan to compose an original score later.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ NEXT + FOOTER ============ -->
+    <section class="pt-24 pb-6">
+        <div class="container mx-auto px-6">
+            <div class="max-w-5xl mx-auto text-center py-16">
+                <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-4">Client or temp work enquiries</p>
+                <h2 class="font-display text-4xl md:text-6xl tracking-wide mb-8">GET IN TOUCH</h2>
+                <a href="../index.html#contact" class="inline-block px-8 py-3 btn-amber font-mono text-sm uppercase tracking-widest">Contact</a>
+                <p class="mt-4 font-mono text-xs text-tape-cream-dim tracking-widest">
+                    <a href="mailto:JMMarshall.Audio@proton.me" class="hover:text-vu-amber transition">JMMarshall.Audio@proton.me</a>
+                </p>
+            </div>
+        </div>
+    </section>
+    <footer class="py-8 border-t border-reel-border">
+        <div class="container mx-auto px-6 text-center">
+            <div class="mb-4 text-lg">
+                <a href="mailto:JMMarshall.Audio@proton.me" class="tap-expand mx-2 hover:text-vu-amber transition" aria-label="Email Joseph Marshall"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+                <a href="https://www.linkedin.com/in/joseph-marshall-6873b7342/" target="_blank" rel="noopener" class="tap-expand mx-2 hover:text-vu-amber transition" aria-label="Joseph Marshall on LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+            </div>
+            <p class="text-tape-cream-dim text-xs font-mono">© 2026 JOSEPH MARSHALL</p>
+        </div>
+    </footer>
+
+    <script>
+        /* ============================================================
+           Avatar sound redesign player
+           - Live delivery: encrypted JMPROT01 bundles on Cloudflare R2
+             (avatar/v1/*.enc), key from the Worker key service. Fetch,
+             decrypt in memory with WebCrypto, play a blob URL.
+           - Localhost-only test fallback: encrypted test bundles and a
+             local test key in ../local-audio/avatar/local-test/ (ignored
+             by git). This branch can never run on the live site.
+           - Auto-loads with the native player and does not autoplay sound.
+           - Light 720p copy on data saver or a slow connection (same
+             thresholds as the KSP video, with a small R2 range probe when
+             connection information is missing). The audio stream is copied
+             unchanged from the 1080p copy.
+           - With music / Without music toggle: same scene, same quality
+             tier, keeps the current position and play state.
+           - No right-click blocking and no download link.
+           ============================================================ */
+        (function () {
+            'use strict';
+
+            var R2_BASE = 'https://pub-c5a47ef904124b74a0eb5c45a11c76ad.r2.dev/';
+            var R2_AVATAR_PREFIX = 'avatar/v1/';
+            var WORKER_KEY_URL = 'https://jm-portfolio-key-service.jmmarshall.workers.dev/key';
+            var LOCAL_TEST_BASE = '../local-audio/avatar/local-test/';
+
+            /* Localhost-only test mode. The live site always uses R2 + Worker. */
+            function isLocalTestOrigin() {
+                var h = location.hostname;
+                return location.protocol === 'http:' &&
+                    (h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1');
+            }
+            var LOCAL_TEST = isLocalTestOrigin();
+            var DELIVERY = LOCAL_TEST
+                ? { mode: 'local-test', bundleBase: LOCAL_TEST_BASE, keyUrl: LOCAL_TEST_BASE + 'key.txt' }
+                : { mode: 'live', bundleBase: R2_BASE + R2_AVATAR_PREFIX, keyUrl: WORKER_KEY_URL };
+            var BUNDLES = {
+                music: {
+                    full: DELIVERY.bundleBase + 'avatar-redesign.mp4.enc',
+                    light: DELIVERY.bundleBase + 'avatar-redesign-720p.mp4.enc'
+                },
+                nomusic: {
+                    full: DELIVERY.bundleBase + 'avatar-redesign-nomusic.mp4.enc',
+                    light: DELIVERY.bundleBase + 'avatar-redesign-nomusic-720p.mp4.enc'
+                }
+            };
+            var PROBE_URL = LOCAL_TEST
+                ? LOCAL_TEST_BASE + 'speed-probe.bin'
+                : R2_BASE + R2_AVATAR_PREFIX + 'avatar-redesign-720p.mp4.enc';
+
+            var video = document.getElementById('avatarVideo');
+            var placeholder = document.getElementById('avatarPlaceholder');
+            var statusEl = document.getElementById('avatarStatus');
+            var retryBtn = document.getElementById('avatarRetryBtn');
+            var qualityNote = document.getElementById('avatarQualityNote');
+            var errorEl = document.getElementById('avatarError');
+            var toggleBtns = document.querySelectorAll('[data-music]');
+            if (!video) return;
+
+            var variant = 'music';        // 'music' | 'nomusic'
+            var blobUrl = '';
+            var loading = false;
+            var loadSeq = 0;
+            var abort = null;
+            var failed = false;
+            var autoTriggered = false;
+            var choice = null;            // { variant: 'full'|'light', reason, mbps }
+            var keyPromise = null;
+            var retryTarget = null;       // { variant, pos, play } after a failed toggle
+
+            /* ---------- JMPROT01 secure delivery ----------
+               Bundle = "JMPROT01" (8) + version u16 BE (2) + salt (16)
+               + iv (12) + AES-256-GCM ciphertext. Key = PBKDF2-SHA256
+               (250,000 iterations). Same format and key flow as the KSP
+               player. */
+            function getPassphrase() {
+                if (keyPromise) return keyPromise;
+                keyPromise = fetch(DELIVERY.keyUrl, { credentials: 'omit' })
+                    .then(function (res) {
+                        if (!res.ok) throw new Error((LOCAL_TEST ? 'Local test key' : 'Key service') + ' HTTP ' + res.status);
+                        return res.text();
+                    })
+                    .then(function (text) {
+                        var key = String(text || '').trim();
+                        if (!key) throw new Error('Empty key');
+                        return key;
+                    })
+                    .catch(function (err) { keyPromise = null; throw err; });
+                return keyPromise;
+            }
+
+            async function decryptBundle(buffer, passphrase) {
+                if (!(window.crypto && window.crypto.subtle)) {
+                    throw new Error('WebCrypto is not available');
+                }
+                var bytes = new Uint8Array(buffer);
+                if (bytes.length < 38 || new TextDecoder().decode(bytes.slice(0, 8)) !== 'JMPROT01') {
+                    throw new Error('not a JMPROT01 bundle');
+                }
+                var version = (bytes[8] << 8) | bytes[9];
+                if (version !== 1) throw new Error('unsupported bundle version ' + version);
+                var salt = bytes.slice(10, 26);
+                var iv = bytes.slice(26, 38);
+                var data = bytes.slice(38);
+                var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+                var key = await crypto.subtle.deriveKey(
+                    { name: 'PBKDF2', salt: salt, iterations: 250000, hash: 'SHA-256' },
+                    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+                return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, data);
+            }
+
+            /* ---------- Video quality classifier ----------
+               Same slow/data-saver thresholds as the KSP video. Mobile
+               alone does not trigger light. Missing connection information
+               returns 'probe' so the caller measures a small range fetch. */
+            function classifyVideoQuality(conn) {
+                if (conn && conn.saveData) {
+                    return { variant: 'light', reason: 'data saver' };
+                }
+                if (conn) {
+                    var et = String(conn.effectiveType || '').trim().toLowerCase();
+                    if (et === 'slow-2g' || et === '2g' || et === '3g') {
+                        return { variant: 'light', reason: 'slow connection' };
+                    }
+                    var down = Number(conn.downlink);
+                    if (isFinite(down) && down > 0 && down < 1.5) {
+                        return { variant: 'light', reason: 'slow connection' };
+                    }
+                    var rtt = Number(conn.rtt);
+                    if (isFinite(rtt) && rtt > 600) {
+                        return { variant: 'light', reason: 'slow connection' };
+                    }
+                    var hasInfo = !!et || (isFinite(down) && down > 0) || (isFinite(rtt) && rtt > 0);
+                    if (hasInfo) {
+                        return { variant: 'full', reason: 'fast connection' };
+                    }
+                }
+                return { variant: 'probe', reason: 'connection info missing' };
+            }
+
+            async function probeVideoSpeed() {
+                var started = (window.performance && performance.now) ? performance.now() : Date.now();
+                var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+                var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 6000);
+                try {
+                    var opts = { headers: { Range: 'bytes=0-262143' }, cache: 'no-store', credentials: 'omit' };
+                    if (ctrl) opts.signal = ctrl.signal;
+                    var res = await fetch(PROBE_URL, opts);
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    if (!LOCAL_TEST && res.status !== 206) {
+                        if (res.body && res.body.cancel) { try { res.body.cancel(); } catch (e) {} }
+                        throw new Error('range request not supported');
+                    }
+                    var buf = await res.arrayBuffer();
+                    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+                    var secs = Math.max((now - started) / 1000, 0.001);
+                    var mbps = (buf.byteLength * 8) / secs / 1e6;
+                    return {
+                        variant: mbps < 1.5 ? 'light' : 'full',
+                        reason: 'measured speed',
+                        mbps: Math.round(mbps * 100) / 100
+                    };
+                } catch (err) {
+                    return {
+                        variant: 'light',
+                        reason: (err && err.name === 'AbortError') ? 'speed probe timeout' : 'speed probe failed',
+                        mbps: null
+                    };
+                } finally {
+                    clearTimeout(timer);
+                }
+            }
+
+            async function chooseVariant() {
+                var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+                var decision = classifyVideoQuality(conn);
+                if (decision.variant !== 'probe') return decision;
+                return probeVideoSpeed();
+            }
+
+            function showError(msg) {
+                if (!errorEl) return;
+                errorEl.textContent = msg;
+                errorEl.hidden = false;
+            }
+            function clearError() {
+                if (!errorEl) return;
+                errorEl.textContent = '';
+                errorEl.hidden = true;
+            }
+            function setStatus(text) {
+                if (statusEl) statusEl.textContent = text;
+            }
+            function updateToggle() {
+                toggleBtns.forEach(function (b) {
+                    var on = b.getAttribute('data-music') === variant;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-pressed', String(on));
+                });
+            }
+            function releaseVideo() {
+                try { video.pause(); } catch (e) {}
+                video.removeAttribute('src');
+                try { video.load(); } catch (e) {}
+                video.hidden = true;
+                if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = ''; }
+            }
+
+            async function loadVideo(opts) {
+                opts = opts || {};
+                if (loading) return;
+                loading = true;
+                failed = false;
+                retryTarget = null;
+                clearError();
+                if (retryBtn) retryBtn.hidden = true;
+                var seq = ++loadSeq;
+                var targetVariant = opts.variant || variant;
+                var keepOld = !!opts.keepOld;
+                var pos = typeof opts.pos === 'number' ? opts.pos : 0;
+                var shouldPlay = !!opts.play;
+                if (placeholder) placeholder.hidden = false;
+                if (!keepOld) {
+                    if (video.getAttribute('src')) releaseVideo();
+                    if (qualityNote) qualityNote.hidden = true;
+                    setStatus('Loading the video…');
+                } else {
+                    setStatus(targetVariant === 'nomusic' ? 'Loading the version without music…' : 'Loading the version with music…');
+                }
+                try {
+                    var c = await chooseVariant();
+                    if (seq !== loadSeq) return;
+                    choice = c;
+                    var bundle = BUNDLES[targetVariant][c.variant];
+                    abort = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+                    var fetchOpts = abort ? { signal: abort.signal } : undefined;
+                    var pair = await Promise.all([fetch(bundle, fetchOpts), getPassphrase()]);
+                    if (seq !== loadSeq) return;
+                    var res = pair[0], passphrase = pair[1];
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    var plain = await decryptBundle(await res.arrayBuffer(), passphrase);
+                    if (seq !== loadSeq) return;
+                    var newUrl = URL.createObjectURL(new Blob([plain], { type: 'video/mp4' }));
+                    var oldUrl = blobUrl;
+                    blobUrl = newUrl;
+                    variant = targetVariant;
+                    updateToggle();
+                    if (qualityNote) qualityNote.hidden = c.variant !== 'light';
+                    video.src = newUrl;
+                    video.hidden = false;
+                    if (placeholder) placeholder.hidden = true;
+                    video.load();
+                    if (keepOld && pos > 0) {
+                        var applyPos = function () {
+                            video.removeEventListener('loadedmetadata', applyPos);
+                            try {
+                                var dur = isFinite(video.duration) && video.duration > 0 ? video.duration : pos;
+                                video.currentTime = Math.max(0, Math.min(pos, Math.max(0, dur - 0.05)));
+                            } catch (e) {}
+                            if (shouldPlay) {
+                                var p = video.play();
+                                if (p && typeof p.catch === 'function') p.catch(function () {});
+                            }
+                        };
+                        if (video.readyState >= 1) applyPos();
+                        else video.addEventListener('loadedmetadata', applyPos);
+                    }
+                    if (oldUrl) URL.revokeObjectURL(oldUrl);
+                } catch (err) {
+                    if (seq !== loadSeq) return;
+                    failed = true;
+                    var detail = err && err.message ? err.message : 'unknown error';
+                    if (keepOld) {
+                        variant = opts.prevVariant || variant;
+                        updateToggle();
+                        retryTarget = { variant: targetVariant, pos: pos, play: shouldPlay };
+                        if (placeholder) placeholder.hidden = true;
+                        if (video.getAttribute('src')) {
+                            video.hidden = false;
+                            if (shouldPlay) {
+                                var rp = video.play();
+                                if (rp && typeof rp.catch === 'function') rp.catch(function () {});
+                            }
+                        }
+                        showError('The version ' + (targetVariant === 'nomusic' ? 'without music' : 'with music') +
+                            ' could not be loaded (' + detail + '). Check your connection and try again.');
+                    } else {
+                        if (qualityNote) qualityNote.hidden = true;
+                        setStatus('The video could not be loaded.');
+                        showError('The video could not be loaded (' + detail + '). Check your connection and try again.');
+                    }
+                    if (retryBtn) retryBtn.hidden = false;
+                } finally {
+                    if (seq === loadSeq) {
+                        loading = false;
+                        abort = null;
+                    }
+                }
+            }
+
+            function autoLoad() {
+                if (autoTriggered) return;
+                autoTriggered = true;
+                loadVideo({ variant: variant });
+            }
+
+            function onToggleClick(e) {
+                var btn = e.currentTarget;
+                var target = btn.getAttribute('data-music');
+                if (!target || target === variant || loading) return;
+                var prevVariant = variant;
+                var pos = isFinite(video.currentTime) ? video.currentTime : 0;
+                var wasPlaying = !video.paused && !video.ended;
+                if (wasPlaying) { try { video.pause(); } catch (err) {} }
+                loadVideo({ variant: target, keepOld: true, pos: pos, play: wasPlaying, prevVariant: prevVariant });
+            }
+            toggleBtns.forEach(function (b) { b.addEventListener('click', onToggleClick); });
+
+            if (retryBtn) retryBtn.addEventListener('click', function () {
+                if (retryTarget) {
+                    var t = retryTarget;
+                    retryTarget = null;
+                    loadVideo({ variant: t.variant, keepOld: true, pos: t.pos, play: t.play, prevVariant: variant });
+                } else {
+                    loadVideo({ variant: variant });
+                }
+            });
+
+            video.addEventListener('error', function () {
+                if (!video.getAttribute('src')) return;
+                failed = true;
+                video.hidden = true;
+                if (placeholder) placeholder.hidden = false;
+                setStatus('The video could not be loaded.');
+                if (retryBtn) retryBtn.hidden = false;
+                if (qualityNote) qualityNote.hidden = true;
+                showError('The video could not be played. Check your connection and try again.');
+            });
+            window.addEventListener('pagehide', function () {
+                loadSeq++;
+                if (abort) { try { abort.abort(); } catch (e) {} abort = null; }
+                if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = ''; }
+            });
+
+            /* QA hook: lets a local test inspect the player and simulate
+               connections through the same classifier as real detection. */
+            window.__avatar = {
+                classifyVideoQuality: classifyVideoQuality,
+                delivery: function () {
+                    return {
+                        mode: DELIVERY.mode,
+                        localTestOrigin: LOCAL_TEST,
+                        bundleBase: DELIVERY.bundleBase,
+                        keyUrl: DELIVERY.keyUrl
+                    };
+                },
+                bundles: function () { return BUNDLES; },
+                state: function () {
+                    return {
+                        variant: variant,
+                        bundle: choice ? BUNDLES[variant][choice.variant] : '',
+                        quality: choice ? choice.variant : null,
+                        reason: choice ? choice.reason : null,
+                        measuredMbps: choice ? choice.mbps : null,
+                        autoTriggered: autoTriggered,
+                        failed: failed,
+                        loading: loading,
+                        qualityNoteVisible: !!(qualityNote && !qualityNote.hidden),
+                        qualityNoteText: qualityNote ? qualityNote.textContent.trim() : '',
+                        statusText: statusEl ? statusEl.textContent.trim() : '',
+                        retryVisible: !!(retryBtn && !retryBtn.hidden),
+                        loaded: !!video.getAttribute('src'),
+                        blob: /^blob:/.test(video.src || ''),
+                        paused: video.paused,
+                        currentTime: video.currentTime,
+                        duration: video.duration,
+                        width: video.videoWidth,
+                        height: video.videoHeight,
+                        readyState: video.readyState,
+                        error: video.error ? video.error.code : null,
+                        placeholderHidden: placeholder ? placeholder.hidden : null,
+                        videoHidden: video.hidden,
+                        toggle: Array.prototype.map.call(toggleBtns, function (b) {
+                            return {
+                                music: b.getAttribute('data-music'),
+                                pressed: b.getAttribute('aria-pressed'),
+                                active: b.classList.contains('is-active')
+                            };
+                        })
+                    };
+                }
+            };
+
+            updateToggle();
+            /* Auto-load: no click needed. The native player appears when the
+               decrypted blob is ready; sound never starts without a click. */
+            autoLoad();
+        })();
+    </script>
+
+    <script>
+        // Live 60fps timecode counter (matches the main site's hero)
+        (function () {
+            var el = document.querySelector('[data-timecode]');
+            if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            var fps = 60, start = Date.now();
+            function pad(n, len) { return String(n).padStart(len, '0'); }
+            setInterval(function () {
+                var t = Date.now() - start;
+                el.textContent = pad(Math.floor(t / 3600000) % 24, 2) + ':' +
+                    pad(Math.floor(t / 60000) % 60, 2) + ':' +
+                    pad(Math.floor(t / 1000) % 60, 2) + ':' +
+                    pad(Math.floor((t % 1000) * fps / 1000), 2);
+            }, 1000 / fps);
+        })();
+    </script>
+    <!-- Additive motion layer (2026-12-15): shared quiet interactions. -->
+    <script src="../assets/js/motion.js"></script>
+</body>
+</html>

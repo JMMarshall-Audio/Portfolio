@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<!--
+    JOSEPH MARSHALL — Work Project Page: Hero Reel
+    Companion page to index.html — same design system (stage-black ground,
+    vu-amber accents, Bebas Neue / Inter / IBM Plex Mono, tape/slate theming).
+
+    The ident-style video that plays at the top of the front page. Every clip
+    in the reel was sourced by Joseph Marshall and edited by him in DaVinci
+    Resolve, made to put his sound design skills at the front of the portfolio.
+
+    Delivery uses the existing reel assets — no new video files:
+      - Full copy: the encrypted JMPROT01 (AES-256-GCM) bundle on Cloudflare
+        R2 (hero-reel.mp4.enc), decrypted in memory to a RAM-only blob URL
+        with the key from the Worker key service.
+      - Lighter copy on a slow or data-saving connection: the existing
+        AES-128 HLS ladder on R2 (hls/master.m3u8, 480p/720p/1080p, audio
+        stream-copied in every rendition), played with hls.js (or native HLS
+        where supported).
+      - Poster: the existing encrypted hero poster
+        (assets/images/hero-poster.jpg.enc), decrypted in memory.
+    The video auto-loads with the native player and does not autoplay sound.
+    No right-click blocking and no download link.
+
+    Localhost-only test fallback: on http://localhost / 127.0.0.1 the page
+    reads local test copies and a local test key from the git-ignored folder
+    ../local-audio/hero-reel/local-test/. The live site never uses that path.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="color-scheme" content="dark">
+    <title>Hero Reel — Ident · Joseph Marshall</title>
+    <meta name="description" content="The hero reel by Joseph Marshall — an ident-style video edited in DaVinci Resolve, with every clip sourced by Joseph Marshall, made to put sound design at the front of the portfolio.">
+    <meta property="og:title" content="Hero Reel — Ident · Joseph Marshall">
+    <meta property="og:description" content="An ident-style video edited in DaVinci Resolve, with every clip sourced by Joseph Marshall, made to put sound design at the front of the portfolio.">
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230c0c0b'/%3E%3Cpath d='M8 34h7l5-14 7 26 6-20 4 8h19' stroke='%23e8a33d' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <link rel="stylesheet" href="../assets/css/tailwind.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* ---------- Base (matches main site) ---------- */
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0c0c0b;
+        }
+        .project-hero {
+            min-height: 60vh;
+            min-height: 60svh;
+            padding-top: 10rem;
+        }
+        .slate-stripe {
+            background: repeating-linear-gradient(-35deg, #ede6d6 0px, #ede6d6 22px, #17160f 22px, #17160f 44px);
+            height: 10px;
+        }
+        .slate-header { border: 1px solid #2b2925; background: #141310; }
+        .hairline { height: 1px; background: #2b2925; }
+        .grain-overlay {
+            position: fixed; inset: 0; z-index: 999; pointer-events: none;
+            opacity: 0.05; mix-blend-mode: overlay;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        .sprocket-card {
+            position: relative;
+            background: #161513;
+            border: 1px solid #2b2925;
+            overflow-wrap: break-word;
+        }
+        .sprocket-strip {
+            width: 100%; height: 14px;
+            background-image: radial-gradient(circle, #0c0c0b 3.5px, transparent 3.6px);
+            background-size: 22px 14px; background-position: 11px center;
+            background-color: #201e1a; background-repeat: repeat-x;
+        }
+        .journal-card { border-left: 3px solid #e8a33d; }
+        .btn-amber { background: #e8a33d; color: #0c0c0b; font-weight: 600; transition: all 0.2s ease; }
+        .btn-amber:hover { box-shadow: 0 0 0 2px #e8a33d, 0 0 22px rgba(232,163,61,0.4); transform: translateY(-1px); }
+        .btn-outline { border: 2px solid #e8a33d; color: #e8a33d; transition: all 0.2s ease; }
+        .btn-outline:hover { background: #e8a33d; color: #0c0c0b; transform: translateY(-1px); }
+        .card-hover { transition: all 0.25s ease; border-color: #2b2925; }
+        .card-hover:hover { border-color: #e8a33d; transform: translateY(-4px); }
+        .timecode-display { font-variant-numeric: tabular-nums; letter-spacing: 0.08em; }
+        .rec-dot {
+            display: inline-block; width: 9px; height: 9px; border-radius: 9999px;
+            background: #e8a33d; box-shadow: 0 0 8px 1px rgba(232,163,61,0.55); flex-shrink: 0;
+        }
+        .tap-expand { position: relative; }
+        .tap-expand::after { content: ""; position: absolute; inset: -8px; }
+        .text-tape-cream { color: #ede6d6 !important; }
+        .text-tape-cream-dim { color: #a8a294 !important; }
+        .text-vu-amber { color: #e8a33d !important; }
+        .visually-hidden {
+            position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+        }
+        a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #e8a33d; outline-offset: 3px; }
+        .skip-link:focus { top: 12px !important; }
+
+        .reel-hero-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 8.4vw, 6.25rem);
+            line-height: 0.95;
+            letter-spacing: 0.02em;
+            margin-bottom: 1rem;
+        }
+
+        /* ---------- Section header ---------- */
+        .section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+        .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(1.65rem, 4vw, 2.25rem); letter-spacing: 0.03em; line-height: 1; margin: 0; }
+        .section-intro { color: #a8a294; font-size: 0.9rem; line-height: 1.65; max-width: 46rem; margin: 0 0 1.5rem; }
+        .section-intro strong { color: #ede6d6; font-weight: 600; }
+
+        /* ---------- Video player ---------- */
+        .sfx-frame {
+            position: relative; width: 100%; aspect-ratio: 16 / 9;
+            background: #0c0c0b; border: 1px solid #2b2925; overflow: hidden;
+        }
+        .sfx-video { display: block; width: 100%; height: 100%; background: #000; }
+        .sfx-video[hidden], .sfx-placeholder[hidden] { display: none; }
+        .sfx-placeholder {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 0.9rem;
+            padding: 1rem; text-align: center;
+            background: rgba(12,12,11,0.88);
+        }
+        .sfx-play-btn { min-width: 9rem; }
+        .sfx-status {
+            margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 0.66rem;
+            letter-spacing: 0.05em; color: #a8a294; line-height: 1.5; max-width: 30rem;
+        }
+        .sfx-play-btn[hidden] { display: none; }
+        .sfx-quality-note {
+            margin: 0.75rem 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem;
+            letter-spacing: 0.03em; color: #a8a294; line-height: 1.5;
+        }
+        .sfx-quality-note[hidden] { display: none; }
+        .player-error { margin: 0.9rem 0 0; padding: 0.65rem 0.85rem; border-left: 3px solid #c1272d; background: rgba(193,39,45,0.12); color: #ede6d6; font-size: 0.83rem; line-height: 1.5; }
+        .player-error[hidden] { display: none; }
+        .play-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+            min-width: 7.25rem; min-height: 2.75rem; padding: 0.7rem 1.15rem;
+            background: #e8a33d; color: #0c0c0b; border: 1px solid #e8a33d;
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.13em; cursor: pointer; transition: all 0.2s ease;
+        }
+        .play-btn:hover { box-shadow: 0 0 0 2px #e8a33d, 0 0 18px rgba(232,163,61,0.32); }
+
+        /* ---------- Notes list ---------- */
+        .note-list { list-style: none; padding: 0; margin: 0; }
+        .note-list li {
+            display: flex; gap: 0.65rem; padding: 0.65rem 0;
+            border-top: 1px solid #2b2925; color: #a8a294; font-size: 0.9rem; line-height: 1.6;
+        }
+        .note-list li:last-child { border-bottom: 1px solid #2b2925; }
+        .note-list .dash { color: #e8a33d; flex-shrink: 0; }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .rec-dot { animation: none !important; }
+            * { transition: none !important; }
+        }
+    </style>
+    <link rel="stylesheet" href="../assets/css/motion.css">
+</head>
+<body class="bg-stage-black text-tape-cream font-body">
+
+    <noscript>
+        <div style="max-width:760px;margin:48px auto;padding:24px;border:1px solid #2b2925;background:#161513;color:#ede6d6;font-family:Georgia,serif;line-height:1.6">
+            <p style="font-family:monospace;letter-spacing:.12em;color:#e8a33d;text-transform:uppercase;margin:0 0 10px">JAVASCRIPT IS OFF</p>
+            <p style="margin:0 0 10px">The video player on this page needs JavaScript to play the reel. Everything else on the page still reads fine.</p>
+            <p style="margin:0">Turn JavaScript on to watch, or email <a style="color:#e8a33d" href="mailto:JMMarshall.Audio@proton.me">JMMarshall.Audio@proton.me</a>.</p>
+        </div>
+    </noscript>
+
+    <a href="#reel" class="skip-link" style="position:fixed;top:-60px;left:12px;z-index:2000;padding:10px 16px;background:#e8a33d;color:#0c0c0b;font-family:'IBM Plex Mono',monospace;font-size:13px;border-radius:4px;transition:top .2s ease"
+       onfocus="this.style.top='12px'" onblur="this.style.top='-60px'">Skip to the reel</a>
+    <div class="grain-overlay" aria-hidden="true"></div>
+
+    <!-- ============ NAV (matches main site) ============ -->
+    <nav class="fixed top-0 w-full bg-stage-black/95 backdrop-blur-md border-b border-reel-border z-50" aria-label="Primary">
+        <div class="container mx-auto px-6 py-3">
+            <div class="flex justify-between items-center">
+                <a href="../index.html" class="font-display text-2xl tracking-wide text-tape-cream">JOSEPH <span class="text-vu-amber">MARSHALL</span></a>
+                <ul class="hidden md:flex space-x-8 font-mono text-xs uppercase tracking-widest">
+                    <li><a href="../index.html" class="hover:text-vu-amber transition">Home</a></li>
+                    <li><a href="../index.html#work" class="text-vu-amber" aria-current="page">Work</a></li>
+                    <li><a href="../index.html#skills" class="hover:text-vu-amber transition">Skills</a></li>
+                    <li><a href="../index.html#education" class="hover:text-vu-amber transition">Education &amp; Qualifications</a></li>
+                    <li><a href="../index.html#contact" class="hover:text-vu-amber transition">Contact</a></li>
+                </ul>
+                <span class="md:hidden font-mono text-xs uppercase tracking-widest text-vu-amber">SC. 02 · WORK</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ============ PAGE HERO ============ -->
+    <header id="top" class="project-hero flex items-end pb-10 relative overflow-hidden">
+        <div class="absolute inset-0 pointer-events-none" aria-hidden="true"
+             style="background:
+                 radial-gradient(ellipse at top left, rgba(232,163,61,0.10) 0%, transparent 50%),
+                 radial-gradient(ellipse at bottom right, rgba(232,163,61,0.08) 0%, transparent 50%);"></div>
+
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="max-w-5xl mx-auto">
+                <nav class="flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-6" aria-label="Breadcrumb">
+                    <a href="../index.html#work" class="hover:text-vu-amber transition"><i class="fas fa-arrow-left mr-2" aria-hidden="true"></i>Back to Work</a>
+                </nav>
+
+                <div class="flex flex-wrap items-center gap-3 mb-4 font-mono text-xs uppercase tracking-widest">
+                    <span class="text-vu-amber">TAPE №015</span>
+                    <span class="px-2 py-0.5 bg-vu-amber/10 text-vu-amber">Ident · Sound Design</span>
+                    <span class="text-tape-cream-dim hidden sm:inline">1:21 · DAVINCI RESOLVE</span>
+                    <span class="ml-auto hidden sm:flex items-center gap-2 text-tape-cream-dim">
+                        <span class="rec-dot animate-blink"></span>
+                        <span class="timecode-display text-vu-amber" data-timecode>00:00:00:00</span>
+                    </span>
+                </div>
+
+                <h1 class="reel-hero-title">HERO REEL</h1>
+                <p class="text-lg md:text-xl text-vu-amber font-mono mb-4">Ident-style video · Sound design</p>
+                <p class="text-base md:text-lg text-tape-cream-dim max-w-3xl leading-relaxed mb-8">
+                    An ident-style video made to put my sound design skills at the front of the portfolio.
+                    I sourced every clip and edited the reel in DaVinci Resolve.
+                </p>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl">
+                    <div class="sprocket-card p-4 journal-card">
+                        <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-1">Role</p>
+                        <p class="font-mono text-sm text-vu-amber">Editor</p>
+                    </div>
+                    <div class="sprocket-card p-4 journal-card">
+                        <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-1">Tool</p>
+                        <p class="font-mono text-sm text-vu-amber">DaVinci Resolve</p>
+                    </div>
+                    <div class="sprocket-card p-4 journal-card">
+                        <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-1">Format</p>
+                        <p class="font-mono text-sm text-vu-amber">Ident-style video</p>
+                    </div>
+                    <div class="sprocket-card p-4 journal-card">
+                        <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-1">Focus</p>
+                        <p class="font-mono text-sm text-vu-amber">Sound design</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="absolute left-0 right-0 bottom-0 h-32 pointer-events-none z-[2]"
+             style="background: linear-gradient(to bottom, rgba(12,12,11,0) 0%, rgba(12,12,11,0.5) 55%, #0c0c0b 85%);" aria-hidden="true"></div>
+    </header>
+
+    <!-- ============ THE REEL ============ -->
+    <section id="reel" class="pb-20 relative" aria-labelledby="reelH">
+        <div class="container mx-auto px-6">
+            <div class="max-w-5xl mx-auto">
+                <div class="section-head">
+                    <div class="slate-header px-4 py-2 font-mono text-xs text-vu-amber whitespace-nowrap">SC. 01</div>
+                    <h2 id="reelH" class="section-title">THE REEL</h2>
+                </div>
+
+                <p class="section-intro">
+                    The reel that plays at the top of the front page.
+                </p>
+
+                <div class="sprocket-card overflow-hidden journal-card">
+                    <div class="sprocket-strip"></div>
+                    <div class="p-4 sm:p-6 md:p-8">
+                        <div class="sfx-frame" id="reelFrame">
+                            <video id="reelVideo" class="sfx-video" controls playsinline preload="metadata" controlslist="nodownload" hidden aria-label="Hero reel"></video>
+                            <div class="sfx-placeholder" id="reelPlaceholder">
+                                <p class="sfx-status" id="reelStatus" role="status" aria-live="polite">Loading the video…</p>
+                                <button type="button" id="reelRetryBtn" class="play-btn sfx-play-btn" hidden>Retry</button>
+                            </div>
+                        </div>
+                        <p id="reelQualityNote" class="sfx-quality-note" hidden>Lighter video for a slow or data-saving connection · audio unchanged.</p>
+                        <p id="reelError" class="player-error" role="alert" hidden></p>
+                        <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mt-5">
+                            1:21 · Every clip sourced by Joseph Marshall and edited in DaVinci Resolve.
+                        </p>
+                    </div>
+                    <div class="sprocket-strip"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ ABOUT THE REEL ============ -->
+    <section class="py-24 bg-reel-card/30" aria-labelledby="aboutH">
+        <div class="container mx-auto px-6">
+            <div class="max-w-5xl mx-auto">
+                <div class="section-head">
+                    <div class="slate-header px-4 py-2 font-mono text-xs text-vu-amber whitespace-nowrap">SC. 02</div>
+                    <h2 id="aboutH" class="section-title">ABOUT THE REEL</h2>
+                </div>
+
+                <div class="sprocket-card p-6 md:p-8 journal-card">
+                    <ul class="note-list">
+                        <li><span class="dash" aria-hidden="true">—</span><span>Ident-style video made to put my sound design skills at the front of the portfolio.</span></li>
+                        <li><span class="dash" aria-hidden="true">—</span><span>Every clip in the reel was sourced by me.</span></li>
+                        <li><span class="dash" aria-hidden="true">—</span><span>Edited in DaVinci Resolve.</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ FOOTER (matches main site) ============ -->
+    <footer class="py-8 border-t border-reel-border">
+        <div class="container mx-auto px-6 text-center">
+            <div class="mb-4 text-lg">
+                <a href="mailto:JMMarshall.Audio@proton.me" class="tap-expand mx-2 hover:text-vu-amber transition" aria-label="Email Joseph Marshall"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+                <a href="https://www.linkedin.com/in/joseph-marshall-6873b7342/" target="_blank" rel="noopener" class="tap-expand mx-2 hover:text-vu-amber transition" aria-label="Joseph Marshall on LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+            </div>
+            <p class="text-tape-cream-dim text-xs font-mono">© 2026 JOSEPH MARSHALL</p>
+        </div>
+    </footer>
+
+    <script src="../assets/hls/hls.min.js"></script>
+    <script>
+        /* ============================================================
+           Hero reel player
+           - Full copy: encrypted JMPROT01 bundle on Cloudflare R2
+             (hero-reel.mp4.enc), decrypted in memory with WebCrypto,
+             played from a RAM-only blob URL.
+           - Lighter copy on a slow or data-saving connection: the existing
+             AES-128 HLS ladder on R2 (hls/master.m3u8), played with hls.js
+             (or native HLS where supported). Audio is stream-copied in
+             every rendition.
+           - Poster: existing encrypted hero poster, decrypted in memory.
+           - Localhost-only test fallback: local test copies and a local
+             test key in ../local-audio/hero-reel/local-test/ (ignored by
+             git). This branch can never run on the live site.
+           - Auto-loads with the native player and does not autoplay sound.
+           - No right-click blocking and no download link.
+           ============================================================ */
+        (function () {
+            'use strict';
+
+            var R2_BASE = 'https://pub-c5a47ef904124b74a0eb5c45a11c76ad.r2.dev/';
+            var WORKER_KEY_URL = 'https://jm-portfolio-key-service.jmmarshall.workers.dev/key';
+            var LOCAL_TEST_BASE = '../local-audio/hero-reel/local-test/';
+
+            /* Localhost-only test mode. The live site always uses R2 + Worker. */
+            function isLocalTestOrigin() {
+                var h = location.hostname;
+                return location.protocol === 'http:' &&
+                    (h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1');
+            }
+            var LOCAL_TEST = isLocalTestOrigin();
+            var DELIVERY = LOCAL_TEST
+                ? {
+                    mode: 'local-test',
+                    bundleUrl: LOCAL_TEST_BASE + 'hero-reel.mp4.enc',
+                    keyUrl: LOCAL_TEST_BASE + 'key.txt',
+                    hlsMaster: LOCAL_TEST_BASE + 'hls/master.m3u8',
+                    posterUrl: LOCAL_TEST_BASE + 'hero-poster.jpg.enc',
+                    probeUrl: LOCAL_TEST_BASE + 'speed-probe.bin'
+                }
+                : {
+                    mode: 'live',
+                    bundleUrl: R2_BASE + 'hero-reel.mp4.enc',
+                    keyUrl: WORKER_KEY_URL,
+                    hlsMaster: R2_BASE + 'hls/master.m3u8',
+                    posterUrl: '../assets/images/hero-poster.jpg.enc',
+                    probeUrl: R2_BASE + 'hero-reel.mp4.enc'
+                };
+
+            var video = document.getElementById('reelVideo');
+            var placeholder = document.getElementById('reelPlaceholder');
+            var statusEl = document.getElementById('reelStatus');
+            var retryBtn = document.getElementById('reelRetryBtn');
+            var qualityNote = document.getElementById('reelQualityNote');
+            var errorEl = document.getElementById('reelError');
+            if (!video) return;
+
+            var blobUrl = '';
+            var posterUrl = '';
+            var loading = false;
+            var loadSeq = 0;
+            var abort = null;
+            var failed = false;
+            var autoTriggered = false;
+            var choice = null;            // { variant: 'full'|'light', reason, mbps }
+            var keyPromise = null;
+            var hls = null;
+            var hlsLevel = -1;
+            var hlsLevels = 0;
+
+            /* ---------- JMPROT01 secure delivery ----------
+               Bundle = "JMPROT01" (8) + version u16 BE (2) + salt (16)
+               + iv (12) + AES-256-GCM ciphertext. Key = PBKDF2-SHA256
+               (250,000 iterations). Same format and key flow as the KSP
+               player and the front-page reel. */
+            function getPassphrase() {
+                if (keyPromise) return keyPromise;
+                keyPromise = fetch(DELIVERY.keyUrl, { credentials: 'omit' })
+                    .then(function (res) {
+                        if (!res.ok) throw new Error((LOCAL_TEST ? 'Local test key' : 'Key service') + ' HTTP ' + res.status);
+                        return res.text();
+                    })
+                    .then(function (text) {
+                        var key = String(text || '').trim();
+                        if (!key) throw new Error('Empty key');
+                        return key;
+                    })
+                    .catch(function (err) { keyPromise = null; throw err; });
+                return keyPromise;
+            }
+
+            async function decryptBundle(buffer, passphrase) {
+                if (!(window.crypto && window.crypto.subtle)) {
+                    throw new Error('WebCrypto is not available');
+                }
+                var bytes = new Uint8Array(buffer);
+                if (bytes.length < 38 || new TextDecoder().decode(bytes.slice(0, 8)) !== 'JMPROT01') {
+                    throw new Error('not a JMPROT01 bundle');
+                }
+                var version = (bytes[8] << 8) | bytes[9];
+                if (version !== 1) throw new Error('unsupported bundle version ' + version);
+                var salt = bytes.slice(10, 26);
+                var iv = bytes.slice(26, 38);
+                var data = bytes.slice(38);
+                var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+                var key = await crypto.subtle.deriveKey(
+                    { name: 'PBKDF2', salt: salt, iterations: 250000, hash: 'SHA-256' },
+                    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+                return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, data);
+            }
+
+            /* ---------- Video quality classifier ----------
+               Same slow/data-saver thresholds as the KSP video. Mobile
+               alone does not trigger light. Missing connection information
+               returns 'probe' so the caller measures a small range fetch. */
+            function classifyVideoQuality(conn) {
+                if (conn && conn.saveData) {
+                    return { variant: 'light', reason: 'data saver' };
+                }
+                if (conn) {
+                    var et = String(conn.effectiveType || '').trim().toLowerCase();
+                    if (et === 'slow-2g' || et === '2g' || et === '3g') {
+                        return { variant: 'light', reason: 'slow connection' };
+                    }
+                    var down = Number(conn.downlink);
+                    if (isFinite(down) && down > 0 && down < 1.5) {
+                        return { variant: 'light', reason: 'slow connection' };
+                    }
+                    var rtt = Number(conn.rtt);
+                    if (isFinite(rtt) && rtt > 600) {
+                        return { variant: 'light', reason: 'slow connection' };
+                    }
+                    var hasInfo = !!et || (isFinite(down) && down > 0) || (isFinite(rtt) && rtt > 0);
+                    if (hasInfo) {
+                        return { variant: 'full', reason: 'fast connection' };
+                    }
+                }
+                return { variant: 'probe', reason: 'connection info missing' };
+            }
+
+            async function probeVideoSpeed() {
+                var started = (window.performance && performance.now) ? performance.now() : Date.now();
+                var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+                var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 6000);
+                try {
+                    var opts = { headers: { Range: 'bytes=0-262143' }, cache: 'no-store', credentials: 'omit' };
+                    if (ctrl) opts.signal = ctrl.signal;
+                    var res = await fetch(DELIVERY.probeUrl, opts);
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    if (!LOCAL_TEST && res.status !== 206) {
+                        if (res.body && res.body.cancel) { try { res.body.cancel(); } catch (e) {} }
+                        throw new Error('range request not supported');
+                    }
+                    var buf = await res.arrayBuffer();
+                    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+                    var secs = Math.max((now - started) / 1000, 0.001);
+                    var mbps = (buf.byteLength * 8) / secs / 1e6;
+                    return {
+                        variant: mbps < 1.5 ? 'light' : 'full',
+                        reason: 'measured speed',
+                        mbps: Math.round(mbps * 100) / 100
+                    };
+                } catch (err) {
+                    return {
+                        variant: 'light',
+                        reason: (err && err.name === 'AbortError') ? 'speed probe timeout' : 'speed probe failed',
+                        mbps: null
+                    };
+                } finally {
+                    clearTimeout(timer);
+                }
+            }
+
+            async function chooseVariant() {
+                var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+                var decision = classifyVideoQuality(conn);
+                if (decision.variant !== 'probe') return decision;
+                return probeVideoSpeed();
+            }
+
+            function showError(msg) {
+                if (!errorEl) return;
+                errorEl.textContent = msg;
+                errorEl.hidden = false;
+            }
+            function clearError() {
+                if (!errorEl) return;
+                errorEl.textContent = '';
+                errorEl.hidden = true;
+            }
+            function setStatus(text) {
+                if (statusEl) statusEl.textContent = text;
+            }
+            function destroyHls() {
+                if (hls) {
+                    try { hls.destroy(); } catch (e) {}
+                    hls = null;
+                }
+                hlsLevel = -1;
+                hlsLevels = 0;
+            }
+            function releaseVideo() {
+                destroyHls();
+                try { video.pause(); } catch (e) {}
+                video.removeAttribute('src');
+                try { video.load(); } catch (e) {}
+                video.hidden = true;
+                if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = ''; }
+            }
+
+            async function loadPoster() {
+                try {
+                    var pair = await Promise.all([
+                        fetch(DELIVERY.posterUrl, { credentials: 'omit' }),
+                        getPassphrase()
+                    ]);
+                    var res = pair[0], passphrase = pair[1];
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    var plain = await decryptBundle(await res.arrayBuffer(), passphrase);
+                    if (posterUrl) URL.revokeObjectURL(posterUrl);
+                    posterUrl = URL.createObjectURL(new Blob([plain], { type: 'image/jpeg' }));
+                    video.poster = posterUrl;
+                } catch (err) {
+                    /* Poster is optional: the video still plays without it. */
+                }
+            }
+
+            function startHls(seq) {
+                return new Promise(function (resolve, reject) {
+                    if (window.Hls && Hls.isSupported()) {
+                        try {
+                            hls = new Hls({
+                                maxBufferLength: 30,
+                                maxMaxBufferLength: 60,
+                                startLevel: 0,
+                                abrEwmaDefaultEstimate: 500000
+                            });
+                            hls.loadSource(DELIVERY.hlsMaster);
+                            hls.attachMedia(video);
+                            hls.on(Hls.Events.MANIFEST_PARSED, function (evt, data) {
+                                if (seq !== loadSeq) return;
+                                hlsLevels = (data && data.levels) ? data.levels.length : (hls && hls.levels ? hls.levels.length : 0);
+                                if (choice && choice.reason === 'data saver') {
+                                    /* Data saver: keep the ladder at its lowest rendition (480p). */
+                                    hls.autoLevelCapping = 0;
+                                }
+                                video.hidden = false;
+                                if (placeholder) placeholder.hidden = true;
+                                if (qualityNote) qualityNote.hidden = false;
+                                resolve();
+                            });
+                            hls.on(Hls.Events.LEVEL_SWITCHED, function (evt, data) {
+                                hlsLevel = data && typeof data.level === 'number' ? data.level : -1;
+                            });
+                            hls.on(Hls.Events.ERROR, function (evt, data) {
+                                if (!data || !data.fatal) return;
+                                if (seq !== loadSeq) return;
+                                destroyHls();
+                                reject(new Error('HLS ' + (data.details || 'fatal error')));
+                            });
+                        } catch (err) {
+                            destroyHls();
+                            reject(err);
+                        }
+                        return;
+                    }
+                    if (video.canPlayType && video.canPlayType('application/vnd.apple.mpegurl')) {
+                        /* Native HLS (Safari): play the ladder directly. */
+                        video.src = DELIVERY.hlsMaster;
+                        video.hidden = false;
+                        if (placeholder) placeholder.hidden = true;
+                        if (qualityNote) qualityNote.hidden = false;
+                        video.load();
+                        resolve();
+                        return;
+                    }
+                    reject(new Error('HLS is not supported in this browser'));
+                });
+            }
+
+            async function loadReel(retry) {
+                if (!video || loading) return;
+                if (video.getAttribute('src') && !retry && !failed) return;
+                loading = true;
+                var seq = ++loadSeq;
+                failed = false;
+                clearError();
+                if (retryBtn) retryBtn.hidden = true;
+                if (placeholder) placeholder.hidden = false;
+                setStatus('Loading the video…');
+                if (video.getAttribute('src')) releaseVideo();
+                if (qualityNote) qualityNote.hidden = true;
+                try {
+                    var c = await chooseVariant();
+                    if (seq !== loadSeq) return;
+                    choice = c;
+                    if (c.variant === 'light') {
+                        await startHls(seq);
+                        if (seq !== loadSeq) return;
+                    } else {
+                        abort = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+                        var fetchOpts = abort ? { signal: abort.signal } : undefined;
+                        var pair = await Promise.all([
+                            fetch(DELIVERY.bundleUrl, fetchOpts),
+                            getPassphrase()
+                        ]);
+                        if (seq !== loadSeq) return;
+                        var res = pair[0], passphrase = pair[1];
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        var plain = await decryptBundle(await res.arrayBuffer(), passphrase);
+                        if (seq !== loadSeq) return;
+                        if (blobUrl) URL.revokeObjectURL(blobUrl);
+                        blobUrl = URL.createObjectURL(new Blob([plain], { type: 'video/mp4' }));
+                        video.src = blobUrl;
+                        video.hidden = false;
+                        if (placeholder) placeholder.hidden = true;
+                        if (qualityNote) qualityNote.hidden = true;
+                        video.load();
+                    }
+                    /* Never call play() here: sound must not start without
+                       a click, and the native controls handle playback. */
+                } catch (err) {
+                    if (seq !== loadSeq) return;
+                    failed = true;
+                    var detail = err && err.message ? err.message : 'unknown error';
+                    destroyHls();
+                    if (qualityNote) qualityNote.hidden = true;
+                    if (placeholder) placeholder.hidden = false;
+                    video.hidden = true;
+                    setStatus('The video could not be loaded.');
+                    if (retryBtn) retryBtn.hidden = false;
+                    showError('The video could not be loaded (' + detail + '). Check your connection and try again.');
+                } finally {
+                    if (seq === loadSeq) {
+                        loading = false;
+                        abort = null;
+                    }
+                }
+            }
+
+            function autoLoad() {
+                if (autoTriggered) return;
+                autoTriggered = true;
+                loadPoster();
+                loadReel(false);
+            }
+
+            if (retryBtn) retryBtn.addEventListener('click', function () { loadReel(true); });
+            video.addEventListener('error', function () {
+                if (!video.getAttribute('src')) return;
+                failed = true;
+                video.hidden = true;
+                if (placeholder) placeholder.hidden = false;
+                setStatus('The video could not be loaded.');
+                if (retryBtn) retryBtn.hidden = false;
+                if (qualityNote) qualityNote.hidden = true;
+                showError('The video could not be played. Check your connection and try again.');
+            });
+            window.addEventListener('pagehide', function () {
+                loadSeq++;
+                if (abort) { try { abort.abort(); } catch (e) {} abort = null; }
+                destroyHls();
+                if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = ''; }
+                if (posterUrl) { URL.revokeObjectURL(posterUrl); posterUrl = ''; }
+            });
+
+            /* QA hook: lets a local test inspect the player and simulate
+               connections through the same classifier as real detection. */
+            window.__heroReel = {
+                classifyVideoQuality: classifyVideoQuality,
+                delivery: function () {
+                    return {
+                        mode: DELIVERY.mode,
+                        localTestOrigin: LOCAL_TEST,
+                        bundleUrl: DELIVERY.bundleUrl,
+                        keyUrl: DELIVERY.keyUrl,
+                        hlsMaster: DELIVERY.hlsMaster,
+                        posterUrl: DELIVERY.posterUrl,
+                        probeUrl: DELIVERY.probeUrl
+                    };
+                },
+                state: function () {
+                    return {
+                        bundle: choice ? (choice.variant === 'light' ? DELIVERY.hlsMaster : DELIVERY.bundleUrl) : '',
+                        quality: choice ? choice.variant : null,
+                        reason: choice ? choice.reason : null,
+                        measuredMbps: choice ? choice.mbps : null,
+                        autoTriggered: autoTriggered,
+                        failed: failed,
+                        loading: loading,
+                        qualityNoteVisible: !!(qualityNote && !qualityNote.hidden),
+                        qualityNoteText: qualityNote ? qualityNote.textContent.trim() : '',
+                        statusText: statusEl ? statusEl.textContent.trim() : '',
+                        retryVisible: !!(retryBtn && !retryBtn.hidden),
+                        loaded: !!video.getAttribute('src'),
+                        blob: /^blob:/.test(video.src || ''),
+                        paused: video.paused,
+                        currentTime: video.currentTime,
+                        duration: video.duration,
+                        width: video.videoWidth,
+                        height: video.videoHeight,
+                        readyState: video.readyState,
+                        error: video.error ? video.error.code : null,
+                        placeholderHidden: placeholder ? placeholder.hidden : null,
+                        videoHidden: video.hidden,
+                        hls: !!hls,
+                        hlsLevel: hlsLevel,
+                        hlsLevels: hlsLevels,
+                        poster: !!video.poster
+                    };
+                }
+            };
+
+            /* Auto-load: no click needed. The native player appears when the
+               decrypted blob (or the HLS ladder) is ready; sound never starts
+               without a click. */
+            autoLoad();
+        })();
+    </script>
+
+    <script>
+        // Live 60fps timecode counter (matches the main site's hero)
+        (function () {
+            var el = document.querySelector('[data-timecode]');
+            if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            var fps = 60, start = Date.now();
+            function pad(n, len) { return String(n).padStart(len, '0'); }
+            setInterval(function () {
+                var t = Date.now() - start;
+                el.textContent = pad(Math.floor(t / 3600000) % 24, 2) + ':' +
+                    pad(Math.floor(t / 60000) % 60, 2) + ':' +
+                    pad(Math.floor(t / 1000) % 60, 2) + ':' +
+                    pad(Math.floor((t % 1000) * fps / 1000), 2);
+            }, 1000 / fps);
+        })();
+    </script>
+    <!-- Additive motion layer (2026-12-15): shared quiet interactions. -->
+    <script src="../assets/js/motion.js"></script>
+</body>
+</html>

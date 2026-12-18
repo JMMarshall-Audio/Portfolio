@@ -72,6 +72,26 @@
             media: "audio",
             published: true
         },
+        {
+            id: "hero-reel",
+            title: "HERO REEL",
+            tape: "TAPE №015",
+            categories: ["studio"],
+            badge: "Ident · Sound Design",
+            teaser: "An ident-style video edited in DaVinci Resolve, with every clip sourced by Joseph Marshall to put sound design at the front of the portfolio.",
+            media: "video",
+            published: true
+        },
+        {
+            id: "avatar",
+            title: "AVATAR",
+            tape: "TAPE №011",
+            categories: ["studio"],
+            badge: "Sound Redesign",
+            teaser: "A complete sound redesign from scratch — recorded dialogue and Foley, sourced effects and music, mixed.",
+            media: "video",
+            published: true
+        },
         // ---------------------------------------------------------------
         // DRAFTS (local preview only; NOT public until approved)
         // Publish: python3 tools/publish-project.py <id>
@@ -93,16 +113,6 @@
             categories: ["post"],
             badge: "Post Production · Drama Episode",
             teaser: "Full post-production on a short drama episode — dialogue through mix to EBU R128 delivery.",
-            media: "video",
-            published: false
-        },
-        {
-            id: "avatar",
-            title: "AVATAR",
-            tape: "TAPE №011",
-            categories: ["studio"],
-            badge: "Sound Redesign",
-            teaser: "A complete sound redesign from scratch — recorded dialogue and Foley, sourced effects and music, mixed.",
             media: "video",
             published: false
         },
