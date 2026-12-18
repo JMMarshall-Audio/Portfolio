@@ -77,8 +77,8 @@
             title: "HERO REEL",
             tape: "TAPE №015",
             categories: ["studio"],
-            badge: "Ident · Sound Design",
-            teaser: "An ident-style video edited in DaVinci Resolve, with every clip sourced by Joseph Marshall to put sound design at the front of the portfolio.",
+            badge: "Video and Sound Editor",
+            teaser: "An ident-style video edited in DaVinci Resolve, with every clip sourced by me to put sound design at the front of the portfolio.",
             media: "video",
             published: true
         },
