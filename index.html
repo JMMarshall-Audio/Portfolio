@@ -1105,7 +1105,7 @@
                 </div>
                 <div class="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-tape-cream-dim">
                     <span class="rec-dot animate-blink"></span>
-                    <span id="fsBufferLabel">LOADING HERO_REEL.MOV</span>
+                    <span id="fsBufferLabel">LOADING REEL…</span>
                 </div>
             </div>
             <!-- In-fullscreen twin of the adaptive-quality note: #qualityNote
@@ -1115,7 +1115,7 @@
                  script). Anchored low to clear the centred #fsBuffer readout
                  and the native fullscreen controls. -->
             <div id="fsQualityNote" class="hidden absolute bottom-24 inset-x-0 z-20 flex justify-center px-6 pointer-events-none">
-                <span class="font-mono text-xs uppercase tracking-widest text-vu-amber/90 bg-stage-black/80 px-4 py-2 text-center">Video quality is lowered to support connection · audio quality has not been affected</span>
+                <span class="font-mono text-xs uppercase tracking-widest text-vu-amber/90 bg-stage-black/80 px-4 py-2 text-center">Video quality lowered for a slow connection · audio unchanged</span>
             </div>
         </div>
 
@@ -1147,7 +1147,7 @@
             </div>
             <div class="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-tape-cream-dim">
                 <span class="rec-dot animate-blink"></span>
-                <span id="prerollLabel" role="status">LOADING HERO_REEL.MOV</span>
+                <span id="prerollLabel" role="status">LOADING REEL…</span>
             </div>
             <button id="prerollPlay" type="button" class="hidden pointer-events-auto px-6 py-3 btn-amber font-mono text-xs uppercase tracking-widest">Play reel</button>
         </div>
@@ -1222,7 +1222,7 @@
              full quality on a measured-slow connection. Audio is stream-copied
              into every rendition, so it is genuinely never affected. -->
         <div id="qualityNote" class="hidden absolute bottom-24 inset-x-0 z-20 flex justify-center px-6 pointer-events-none">
-            <span class="font-mono text-xs uppercase tracking-widest text-vu-amber/90 bg-stage-black/80 px-4 py-2 text-center">Video quality is lowered to support connection · audio quality has not been affected</span>
+            <span class="font-mono text-xs uppercase tracking-widest text-vu-amber/90 bg-stage-black/80 px-4 py-2 text-center">Video quality lowered for a slow connection · audio unchanged</span>
         </div>
 
         <!-- Ambient waveform, fixed to hero — also acts as the video's visual cutoff at the bottom edge -->
@@ -2232,11 +2232,10 @@
          it view-only: no download button, blob-URL source, right-click and
          media download menus suppressed inside the overlay. -->
     <div id="protectedViewer" class="pv-overlay" hidden role="dialog" aria-modal="true"
-        aria-label="Protected document viewer">
+        aria-label="Document viewer">
         <div class="pv-header">
             <i class="fas fa-lock pv-lock" aria-hidden="true"></i>
-            <span class="pv-title"><strong id="pvName">document</strong>&nbsp;·&nbsp;view-only — download is disabled</span>
-            <span class="pv-badge">View only</span>
+            <span class="pv-title"><strong id="pvName">document</strong></span>
             <button id="pvClose" type="button" class="pv-close" aria-label="Close viewer">
                 <i class="fas fa-xmark" aria-hidden="true"></i>
             </button>
@@ -2244,7 +2243,7 @@
         <div class="pv-body" id="pvBody">
             <div class="pv-status" id="pvStatus">
                 <span class="rec-dot animate-blink" aria-hidden="true"></span>
-                <span id="pvStatusText">DECRYPTING FILE…</span>
+                <span id="pvStatusText">OPENING DOCUMENT…</span>
             </div>
             <div class="pv-content" id="pvContent"></div>
         </div>
@@ -2759,7 +2758,7 @@
                 // slow lines, any fetch failure). Buffer growth → throughput →
                 // seconds-ahead target.
                 if (gateTimer) { clearInterval(gateTimer); gateTimer = null; }
-                if (prerollLabel) prerollLabel.textContent = 'LOADING HERO_REEL.MOV';
+                if (prerollLabel) prerollLabel.textContent = 'LOADING REEL…';
                 if (window.Hls && Hls.isSupported()) {
                     startHlsSource(); // adaptive ladder: low quality first, ramps up (segments are AES-128 — decrypted by hls.js)
                 } else if (blobPathTried) {
@@ -2859,7 +2858,7 @@
                             // still escapes to the HLS path instead of hanging.
                             if (bytes < total * 0.99) { fallback(); return; } // truncated download
                             setBufferBars(1);
-                            if (prerollLabel) prerollLabel.textContent = 'DECRYPTING REEL…';
+                            if (prerollLabel) prerollLabel.textContent = 'LOADING REEL…';
                             Promise.resolve().then(() => {
                                 const blob = new Blob(chunks, { type: 'application/octet-stream' });
                                 chunks.length = 0; // free the encrypted copies before decrypting
@@ -2994,7 +2993,7 @@
             if (/dbg=1/.test(location.search)) heroVideo.addEventListener('error', () => { (window.__reelSteps = window.__reelSteps || []).push('mediaErr@' + performance.now().toFixed(0) + ' code=' + (heroVideo.error && heroVideo.error.code) + ' src=' + heroVideo.currentSrc.slice(0, 30)); });
             heroVideo.addEventListener('waiting', () => {
                 if (heroVideo.ended || !gateOpen || !preroll) return;
-                if (prerollLabel) prerollLabel.textContent = 'LOADING HERO_REEL.MOV';
+                if (prerollLabel) prerollLabel.textContent = 'LOADING REEL…';
                 preroll.classList.remove('opacity-0', 'pointer-events-none');
                 if (prerollReadout) prerollReadout.classList.remove('opacity-0');
                 startStallBar();
@@ -3398,7 +3397,7 @@
                     node = box;
                 } else if (kind === 'image') {
                     node = document.createElement('img');
-                    node.draggable = false; node.alt = nameEl.textContent || 'Protected image';
+                    node.draggable = false; node.alt = nameEl.textContent || 'Image';
                     node.src = blobUrl;
                 } else if (kind === 'pdf') {
                     const wrap = document.createElement('div');
@@ -3417,7 +3416,7 @@
                             // PDFs; #toolbar=0 hides the download button on
                             // Chromium.
                             const f = document.createElement('iframe');
-                            f.title = nameEl.textContent || 'Protected document';
+                            f.title = nameEl.textContent || 'Document';
                             f.src = blobUrl + '#toolbar=0&navpanes=0';
                             wrap.replaceWith(f);
                             resolve();
@@ -3435,7 +3434,7 @@
                     });
                 } else { // anything else the browser can render inline
                     node = document.createElement('iframe');
-                    node.title = nameEl.textContent || 'Protected document';
+                    node.title = nameEl.textContent || 'Document';
                     node.src = blobUrl;
                 }
                 contentEl.appendChild(node);
@@ -3457,11 +3456,11 @@
                 const token = ++openToken;
                 if (window.__pvSyncScrollLock) window.__pvSyncScrollLock(); else document.body.style.overflow = 'hidden';
                 contentEl.textContent = '';
-                showStatus('FETCHING + DECRYPTING FILE…', false);
+                showStatus('OPENING DOCUMENT…', false);
                 closeBtn.focus();
                 try {
                     const plain = await decryptBundle(url);
-                    if (kind === 'pdf') showStatus('RENDERING PROTECTED DOCUMENT…', false);
+                    if (kind === 'pdf') showStatus('OPENING DOCUMENT…', false);
                     await render(plain, mime, kind);
                     if (token === openToken) hideStatus();
                 } catch (err) {

@@ -248,8 +248,8 @@
     <noscript>
         <div style="max-width:760px;margin:48px auto;padding:24px;border:1px solid #2b2925;background:#161513;color:#ede6d6;font-family:Georgia,serif;line-height:1.6">
             <p style="font-family:monospace;letter-spacing:.12em;color:#e8a33d;text-transform:uppercase;margin:0 0 10px">JAVASCRIPT IS OFF</p>
-            <p style="margin:0 0 10px">The full-quality player needs JavaScript to fetch and decrypt the tracks in your browser and to switch between WAV and MP3.</p>
-            <p style="margin:0">The tracks are protected and are not offered as direct downloads. Please enable JavaScript to play them, or email <a style="color:#e8a33d" href="mailto:JMMarshall.Audio@proton.me">JMMarshall.Audio@proton.me</a>.</p>
+            <p style="margin:0 0 10px">The player needs JavaScript to play these tracks.</p>
+            <p style="margin:0">Turn JavaScript on to listen, or email <a style="color:#e8a33d" href="mailto:JMMarshall.Audio@proton.me">JMMarshall.Audio@proton.me</a>.</p>
         </div>
     </noscript>
 
@@ -290,15 +290,14 @@
                 <div class="flex flex-wrap items-center gap-3 mb-4 font-mono text-xs uppercase tracking-widest">
                     <span class="text-vu-amber">TAPE №014</span>
                     <span class="px-2 py-0.5 bg-vu-amber/10 text-vu-amber">Original Score · Full Mixes</span>
-                    <span class="text-tape-cream-dim">48 kHz · 24-bit stereo WAV · MP3 fallback</span>
+                    <span class="text-tape-cream-dim">48 kHz · 24-bit stereo WAV</span>
                 </div>
 
                 <h1 class="ksp-music-hero-title">KERBAL SPACE PROGRAMME</h1>
                 <p class="text-lg md:text-xl text-vu-amber font-mono mb-4">Original score · Full mixes</p>
                 <p class="text-base md:text-lg text-tape-cream-dim max-w-3xl leading-relaxed mb-8">
-                    Three full tracks from the Kerbal Space Programme score, written and produced by Joseph Marshall.
-                    The player presents the full-quality WAV as bounced in Logic Pro. On a slow or mobile connection it
-                    automatically uses a lower-quality 320 kbps MP3 and tells you so, with a clear switch to the WAV for each track.
+                    Three full tracks from the Kerbal Space Programme score, written and produced by Joseph Marshall,
+                    presented as bounced in Logic Pro. On a slower or mobile connection, the player uses a lower-quality MP3.
                 </p>
 
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl">
@@ -313,10 +312,6 @@
                     <div class="sprocket-card p-4 journal-card">
                         <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-1">Showcase format</p>
                         <p class="font-mono text-sm text-vu-amber leading-tight">WAV · 48 kHz / 24-bit stereo</p>
-                    </div>
-                    <div class="sprocket-card p-4 journal-card">
-                        <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-1">Streaming fallback</p>
-                        <p class="font-mono text-sm text-vu-amber leading-tight">MP3 · 320 kbps · lower quality</p>
                     </div>
                 </div>
             </div>
@@ -336,14 +331,13 @@
                 </div>
 
                 <p class="mixes-intro">
-                    Three full tracks, listed with their real lengths. <strong>WAV is the main showcase</strong> and plays by default on a fast connection.
-                    On a slow or mobile connection the player selects a <strong>320 kbps MP3</strong> instead and shows a line telling you it is the lower-quality version and why.
-                    Every track also has its own WAV / MP3 switch, which keeps playing and keeps your place, and you can move the seek bar or use the arrow keys on it.
+                    Three full tracks from the Kerbal Space Programme score, presented as bounced in 48 kHz, 24-bit stereo WAV.
+                    Each track can also play as a lower-quality 320 kbps MP3.
                 </p>
 
                 <div class="bounce-note">
                     <span class="note-mark" aria-hidden="true">NOTE</span>
-                    <p><strong>The WAV is the full mix as bounced in Logic Pro</strong> — 48 kHz, 24-bit stereo, presented as bounced. The MP3 is a lower-quality 320 kbps streaming copy for slow or mobile connections. Both versions start and end together. Switching while playing never stops the sound: the current version plays until the other is ready, then they crossfade at the same point. WAV and MP3 are separate encodes, so the switch can resync by a small amount.</p>
+                    <p><strong>The WAV is the full mix as bounced in Logic Pro</strong> — 48 kHz, 24-bit stereo, presented as bounced.</p>
                 </div>
 
                 <div class="sprocket-card overflow-hidden journal-card">
@@ -356,7 +350,7 @@
                                 <span class="format-badge" id="formatBadge">WAV · FULL QUALITY</span>
                             </div>
                             <h3 class="now-title" id="nowTitle">KSP Title</h3>
-                            <p class="format-notice is-wav" id="formatNotice" role="status" aria-live="polite">WAV (full quality, 48 kHz · 24-bit stereo) selected — the full mix as bounced.</p>
+                            <p class="format-notice is-wav" id="formatNotice" role="status" aria-live="polite">Selected: WAV — the full mix as bounced.</p>
 
                             <div class="transport">
                                 <button id="playPauseBtn" class="play-btn" type="button" aria-label="Play KSP Title">
@@ -374,7 +368,7 @@
 
                             <div class="deck-actions">
                                 <button id="switchFormatBtn" type="button" class="btn-outline format-switch">Use MP3 (lower quality)</button>
-                                <span class="deck-hint">WAV = full mix as bounced · MP3 = lower quality 320 kbps · switching keeps playing</span>
+                                <span class="deck-hint">WAV = full mix as bounced · MP3 = lower quality 320 kbps</span>
                             </div>
                             <p id="playerError" class="player-error" role="alert" hidden></p>
                             <audio id="kspAudio" preload="none"></audio>
@@ -386,7 +380,7 @@
                                 <span class="track-num" aria-hidden="true">01</span>
                                 <div class="track-info">
                                     <h3 class="track-title">KSP Title</h3>
-                                    <p class="track-meta"><span class="track-dur">2:52</span> · 172.000 s · WAV 48 kHz / 24-bit stereo · MP3 320 kbps</p>
+                                    <p class="track-meta"><span class="track-dur">2:52</span> · WAV 48 kHz / 24-bit stereo · MP3 320 kbps</p>
                                 </div>
                                 <div class="track-actions">
                                     <button type="button" class="row-play" data-action="play" data-track="0" aria-label="Play KSP Title">Play</button>
@@ -400,7 +394,7 @@
                                 <span class="track-num" aria-hidden="true">02</span>
                                 <div class="track-info">
                                     <h3 class="track-title">KSP Construction 1</h3>
-                                    <p class="track-meta"><span class="track-dur">2:42</span> · 162.667 s · WAV 48 kHz / 24-bit stereo · MP3 320 kbps</p>
+                                    <p class="track-meta"><span class="track-dur">2:42</span> · WAV 48 kHz / 24-bit stereo · MP3 320 kbps</p>
                                 </div>
                                 <div class="track-actions">
                                     <button type="button" class="row-play" data-action="play" data-track="1" aria-label="Play KSP Construction 1">Play</button>
@@ -414,7 +408,7 @@
                                 <span class="track-num" aria-hidden="true">03</span>
                                 <div class="track-info">
                                     <h3 class="track-title">KSP Construction 2</h3>
-                                    <p class="track-meta"><span class="track-dur">5:09</span> · 309.063 s · WAV 48 kHz / 24-bit stereo · MP3 320 kbps</p>
+                                    <p class="track-meta"><span class="track-dur">5:09</span> · WAV 48 kHz / 24-bit stereo · MP3 320 kbps</p>
                                 </div>
                                 <div class="track-actions">
                                     <button type="button" class="row-play" data-action="play" data-track="2" aria-label="Play KSP Construction 2">Play</button>
@@ -426,7 +420,7 @@
                             </li>
                         </ol>
                         <p class="player-foot">
-                            These mixes cannot be downloaded. If you would like a copy or more information, get in touch:
+                            If you would like a copy or more information, get in touch:
                             <a href="mailto:JMMarshall.Audio@proton.me">JMMarshall.Audio@proton.me</a>.
                         </p>
                     </div>
@@ -530,26 +524,26 @@
                browser connection and mobile signals. */
             function classifyQuality(conn, mobile) {
                 if (conn && conn.saveData) {
-                    return { fmt: 'mp3', reason: 'Data Saver is on' };
+                    return { fmt: 'mp3', reason: 'a slow or mobile connection' };
                 }
                 if (mobile) {
-                    return { fmt: 'mp3', reason: 'this is a mobile connection' };
+                    return { fmt: 'mp3', reason: 'a slow or mobile connection' };
                 }
                 if (conn) {
                     var et = String(conn.effectiveType || '').toLowerCase();
                     if (et === 'slow-2g' || et === '2g' || et === '3g') {
-                        return { fmt: 'mp3', reason: 'this connection is slow (' + et.toUpperCase() + ')' };
+                        return { fmt: 'mp3', reason: 'a slow or mobile connection' };
                     }
                     var down = Number(conn.downlink);
                     if (isFinite(down) && down > 0 && down < 1.5) {
-                        return { fmt: 'mp3', reason: 'this connection is slow (' + down + ' Mbps)' };
+                        return { fmt: 'mp3', reason: 'a slow or mobile connection' };
                     }
                     var rtt = Number(conn.rtt);
                     if (isFinite(rtt) && rtt > 600) {
-                        return { fmt: 'mp3', reason: 'this connection has high latency (' + rtt + ' ms)' };
+                        return { fmt: 'mp3', reason: 'a slow or mobile connection' };
                     }
                 }
-                return { fmt: 'wav', reason: 'this is a fast connection' };
+                return { fmt: 'wav', reason: 'a fast connection' };
             }
 
             function detectQuality() {
@@ -729,26 +723,29 @@
                 formatBadge.classList.toggle('is-mp3', isMp3);
                 formatNotice.classList.toggle('is-wav', !isMp3);
 
-                var why = t.source === 'auto'
-                    ? autoReason
-                    : (isMp3 ? 'you chose the MP3' : 'you chose the WAV');
-
                 if (isLoading) {
-                    formatNotice.innerHTML = 'Preparing secure playback — fetching and decrypting the <strong>' +
-                        (isMp3 ? 'lower quality MP3 (320 kbps)' : 'WAV (full quality, 48 kHz · 24-bit stereo)') + '</strong>' +
+                    formatNotice.innerHTML = 'Loading the <strong>' +
+                        (isMp3 ? 'MP3' : 'WAV') + '</strong>' +
                         (switchingWhilePlaying
                             ? ' while the ' + (active.loadedFmt === 'mp3' ? 'MP3' : 'WAV') + ' keeps playing…'
                             : '…');
                 } else if (isMp3) {
-                    formatNotice.innerHTML = (playingNow ? 'Playing the ' : 'Selected: ') +
-                        '<strong>lower quality MP3 (320 kbps)</strong>' +
-                        (t.source === 'auto' ? ' automatically because ' + why + '.' : ' — ' + why + '.') +
-                        ' <strong>Switch to WAV</strong> for the full-quality mix.';
+                    if (playingNow) {
+                        formatNotice.innerHTML = 'Playing the <strong>lower-quality MP3</strong>' +
+                            (t.source === 'auto'
+                                ? ' for a slow or mobile connection.'
+                                : ' because you chose it.') +
+                            ' <strong>Switch to WAV</strong> for the full mix.';
+                    } else {
+                        formatNotice.innerHTML = 'Selected: <strong>MP3</strong> — lower quality' +
+                            (t.source === 'auto'
+                                ? ' for a slow or mobile connection.'
+                                : ' because you chose it.') +
+                            ' <strong>Switch to WAV</strong> for the full mix.';
+                    }
                 } else {
                     formatNotice.innerHTML = (playingNow ? 'Playing the ' : 'Selected: ') +
-                        '<strong>WAV (full quality, 48 kHz · 24-bit stereo)</strong>' +
-                        (t.source === 'auto' ? ' automatically for a fast connection.' : ' — ' + why + '.') +
-                        ' This is the full mix as bounced.';
+                        '<strong>WAV</strong> — the full mix as bounced.';
                 }
 
                 if (switchBtn) {

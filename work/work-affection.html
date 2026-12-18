@@ -204,7 +204,7 @@
     <noscript>
         <div style="max-width:720px;margin:48px auto;padding:24px;border:1px solid #2b2925;background:#161513;color:#ede6d6;font-family:Georgia,serif;line-height:1.6">
             <p style="font-family:monospace;letter-spacing:.12em;color:#e8a33d;text-transform:uppercase;margin:0 0 10px">JAVASCRIPT IS OFF</p>
-            <p style="margin:0 0 10px">The mix on this page is served encrypted and needs JavaScript to decrypt and play in the browser — without it the player can't run. Everything else on the page (the writing, the screenshots, the references) still reads fine.</p>
+            <p style="margin:0 0 10px">The mix player on this page needs JavaScript to play the mix. Everything else on the page still reads fine.</p>
             <p style="margin:0">Turn JavaScript on to listen, or email:
                 <a style="color:#e8a33d" href="mailto:JMMarshall.Audio@proton.me">JMMarshall.Audio@proton.me</a></p>
         </div>
@@ -355,7 +355,7 @@
                                 Stereo WAV · unmastered mix — shown exactly as mixed, ahead of mastering
                             </p>
                             <noscript>
-                                <p class="font-mono text-xs text-tape-cream-dim mt-2">Audio playback needs JavaScript — the mix is served encrypted.</p>
+                                <p class="font-mono text-xs text-tape-cream-dim mt-2">Audio playback needs JavaScript.</p>
                             </noscript>
                         </div>
                         <div class="sprocket-strip mt-6"></div>
@@ -1030,14 +1030,14 @@
                 if (audio.src) return;
                 let passphrase = null;
                 try {
-                    sp('Preparing secure playback — fetching & decrypting…');
+                    sp('Loading the mix…');
                     const res = await fetch(ENC_URL);
                     if (!res.ok) throw new Error('HTTP ' + res.status);
-                    sp('Fetching encryption key…');
+                    sp('Loading the mix…');
                     const kres = await fetch(KEY_URL, { credentials: 'omit' });
                     if (!kres.ok) throw new Error('Key service HTTP ' + kres.status);
                     passphrase = (await kres.text()).trim();
-                    sp('Decrypting…');
+                    sp('Loading the mix…');
                     const plain = await decryptBundle(await res.arrayBuffer(), passphrase);
                     audio.src = URL.createObjectURL(new Blob([plain], { type: 'audio/wav' }));
                     sp(baseText);
