@@ -12,6 +12,15 @@
     and the key from the Worker key service, decrypts in memory and plays a
     RAM-only blob URL. No plain audio file is published.
 
+    The sound effects video follows the same encrypted R2 pattern
+    (ksp-sfx-demo.mp4.enc for 1080p, ksp-sfx-demo-720p.mp4.enc for the light
+    copy). It auto-loads with the native player and does not autoplay sound.
+    The light 720p copy is chosen on data saver or a slow connection (same
+    thresholds as the audio player, with a small R2 range probe when
+    connection information is missing). The audio stream is copied unchanged
+    from the 1080p copy. A visible line appears only when the light copy is
+    used. No right-click blocking and no download link.
+
     Localhost-only test fallback: on http://localhost / 127.0.0.1 the page
     reads local test bundles and a local test key from the git-ignored folder
     ../local-audio/ksp/local-test/. The live site never uses that path.
@@ -157,6 +166,12 @@
             margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 0.66rem;
             letter-spacing: 0.05em; color: #a8a294; line-height: 1.5; max-width: 30rem;
         }
+        .sfx-play-btn[hidden] { display: none; }
+        .sfx-quality-note {
+            margin: 0.75rem 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem;
+            letter-spacing: 0.03em; color: #a8a294; line-height: 1.5;
+        }
+        .sfx-quality-note[hidden] { display: none; }
 
         /* ---------- About-the-format note ---------- */
         .bounce-note {
@@ -383,15 +398,13 @@
                     <div class="sprocket-strip"></div>
                     <div class="p-4 sm:p-6 md:p-8">
                         <div class="sfx-frame" id="sfxFrame">
-                            <video id="sfxVideo" class="sfx-video" controls playsinline preload="none" hidden aria-label="Kerbal Space Programme sound effects video"></video>
+                            <video id="sfxVideo" class="sfx-video" controls playsinline preload="metadata" controlslist="nodownload" hidden aria-label="Kerbal Space Programme sound effects video"></video>
                             <div class="sfx-placeholder" id="sfxPlaceholder">
-                                <button type="button" id="sfxPlayBtn" class="play-btn sfx-play-btn">
-                                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5 L14 8 L3 14.5 Z"/></svg>
-                                    <span id="sfxPlayLabel">Play video</span>
-                                </button>
-                                <p class="sfx-status" id="sfxStatus" role="status" aria-live="polite">Press play to load the video.</p>
+                                <p class="sfx-status" id="sfxStatus" role="status" aria-live="polite">Loading the video…</p>
+                                <button type="button" id="sfxRetryBtn" class="play-btn sfx-play-btn" hidden>Retry</button>
                             </div>
                         </div>
+                        <p id="sfxQualityNote" class="sfx-quality-note" hidden>Lighter video for a slow or data-saving connection · audio unchanged.</p>
                         <p id="sfxError" class="player-error" role="alert" hidden></p>
                     </div>
                 </div>
@@ -539,7 +552,9 @@
            - Per-track WAV / MP3 switch (keeps position and play state).
            - Custom transport with accessible seek slider, current time,
              duration, clean end-of-track state and error message.
-           - No dependencies. Nothing is fetched until Play is pressed.
+           - No dependencies. Audio is not fetched until Play is pressed.
+             The sound effects video auto-loads with its native player and
+             does not autoplay sound.
            ============================================================ */
         (function () {
             'use strict';
@@ -559,7 +574,13 @@
             var DELIVERY = LOCAL_TEST
                 ? { mode: 'local-test', bundleBase: LOCAL_TEST_BASE, keyUrl: LOCAL_TEST_BASE + 'key.txt' }
                 : { mode: 'live', bundleBase: R2_BASE + R2_KSP_PREFIX, keyUrl: WORKER_KEY_URL };
-            var SFX_BUNDLE = DELIVERY.bundleBase + 'ksp-sfx-demo.mp4.enc';
+            var SFX_BUNDLES = {
+                full: DELIVERY.bundleBase + 'ksp-sfx-demo.mp4.enc',
+                light: DELIVERY.bundleBase + 'ksp-sfx-demo-720p.mp4.enc'
+            };
+            var SFX_PROBE_URL = LOCAL_TEST
+                ? LOCAL_TEST_BASE + 'speed-probe.bin'
+                : R2_BASE + R2_KSP_PREFIX + 'ksp-sfx-demo-720p.mp4.enc';
             var MIME = { wav: 'audio/wav', mp3: 'audio/mpeg' };
 
             var TRACKS = [
@@ -603,12 +624,17 @@
             var recDot = document.getElementById('recDot');
             var sfxVideo = document.getElementById('sfxVideo');
             var sfxPlaceholder = document.getElementById('sfxPlaceholder');
-            var sfxPlayBtn = document.getElementById('sfxPlayBtn');
-            var sfxPlayLabel = document.getElementById('sfxPlayLabel');
+            var sfxRetryBtn = document.getElementById('sfxRetryBtn');
+            var sfxQualityNote = document.getElementById('sfxQualityNote');
             var sfxStatus = document.getElementById('sfxStatus');
             var sfxError = document.getElementById('sfxError');
             var sfxBlobUrl = '';
             var sfxLoading = false;
+            var sfxLoadSeq = 0;
+            var sfxAbort = null;
+            var sfxFailed = false;
+            var sfxAutoTriggered = false;
+            var sfxChoice = null;
             if (!elA || !elB || !nowTitle || !seek) return;
 
             /* ---------- Quality decision ----------
@@ -1410,7 +1436,73 @@
                 updateAll();
             }
 
-            /* ---------- Sound effects video (encrypted R2 bundle) ---------- */
+            /* ---------- Sound effects video (encrypted R2 bundle) ----------
+               Video quality classifier: same slow/data-saver thresholds as
+               the audio player, except mobile alone does not trigger light.
+               Missing connection information returns 'probe' so the caller
+               measures a small R2 range fetch instead. */
+            function classifyVideoQuality(conn) {
+                if (conn && conn.saveData) {
+                    return { variant: 'light', reason: 'data saver' };
+                }
+                if (conn) {
+                    var et = String(conn.effectiveType || '').trim().toLowerCase();
+                    if (et === 'slow-2g' || et === '2g' || et === '3g') {
+                        return { variant: 'light', reason: 'slow connection' };
+                    }
+                    var down = Number(conn.downlink);
+                    if (isFinite(down) && down > 0 && down < 1.5) {
+                        return { variant: 'light', reason: 'slow connection' };
+                    }
+                    var rtt = Number(conn.rtt);
+                    if (isFinite(rtt) && rtt > 600) {
+                        return { variant: 'light', reason: 'slow connection' };
+                    }
+                    var hasInfo = !!et || (isFinite(down) && down > 0) || (isFinite(rtt) && rtt > 0);
+                    if (hasInfo) {
+                        return { variant: 'full', reason: 'fast connection' };
+                    }
+                }
+                return { variant: 'probe', reason: 'connection info missing' };
+            }
+            async function probeVideoSpeed() {
+                var started = (window.performance && performance.now) ? performance.now() : Date.now();
+                var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+                var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 6000);
+                try {
+                    var opts = { headers: { Range: 'bytes=0-262143' }, cache: 'no-store', credentials: 'omit' };
+                    if (ctrl) opts.signal = ctrl.signal;
+                    var res = await fetch(SFX_PROBE_URL, opts);
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    if (!LOCAL_TEST && res.status !== 206) {
+                        if (res.body && res.body.cancel) { try { res.body.cancel(); } catch (e) {} }
+                        throw new Error('range request not supported');
+                    }
+                    var buf = await res.arrayBuffer();
+                    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+                    var secs = Math.max((now - started) / 1000, 0.001);
+                    var mbps = (buf.byteLength * 8) / secs / 1e6;
+                    return {
+                        variant: mbps < 1.5 ? 'light' : 'full',
+                        reason: 'measured speed',
+                        mbps: Math.round(mbps * 100) / 100
+                    };
+                } catch (err) {
+                    return {
+                        variant: 'light',
+                        reason: (err && err.name === 'AbortError') ? 'speed probe timeout' : 'speed probe failed',
+                        mbps: null
+                    };
+                } finally {
+                    clearTimeout(timer);
+                }
+            }
+            async function chooseSfxVariant() {
+                var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+                var decision = classifyVideoQuality(conn);
+                if (decision.variant !== 'probe') return decision;
+                return probeVideoSpeed();
+            }
             function showSfxError(msg) {
                 if (!sfxError) return;
                 sfxError.textContent = msg;
@@ -1421,50 +1513,84 @@
                 sfxError.textContent = '';
                 sfxError.hidden = true;
             }
-            async function loadSfxVideo() {
-                if (!sfxVideo || sfxLoading) return;
-                if (sfxVideo.getAttribute('src')) {
-                    if (sfxVideo.paused) {
-                        var p0 = sfxVideo.play();
-                        if (p0 && typeof p0.catch === 'function') p0.catch(function () {});
-                    }
-                    return;
+            function releaseSfxVideo() {
+                if (sfxVideo) {
+                    try { sfxVideo.pause(); } catch (e) {}
+                    sfxVideo.removeAttribute('src');
+                    try { sfxVideo.load(); } catch (e) {}
+                    sfxVideo.hidden = true;
                 }
+                if (sfxBlobUrl) { URL.revokeObjectURL(sfxBlobUrl); sfxBlobUrl = ''; }
+                if (sfxPlaceholder) sfxPlaceholder.hidden = false;
+            }
+            async function loadSfxVideo(retry) {
+                if (!sfxVideo || sfxLoading) return;
+                if (sfxVideo.getAttribute('src') && !retry && !sfxFailed) return;
                 sfxLoading = true;
+                var seq = ++sfxLoadSeq;
+                sfxFailed = false;
                 clearSfxError();
-                if (sfxPlayBtn) sfxPlayBtn.disabled = true;
-                if (sfxPlayLabel) sfxPlayLabel.textContent = 'Loading…';
+                if (sfxRetryBtn) sfxRetryBtn.hidden = true;
+                if (sfxPlaceholder) sfxPlaceholder.hidden = false;
                 if (sfxStatus) sfxStatus.textContent = 'Loading the video…';
+                if (sfxVideo.getAttribute('src')) releaseSfxVideo();
                 try {
-                    var pair = await Promise.all([fetch(SFX_BUNDLE), getPassphrase()]);
+                    var choice = await chooseSfxVariant();
+                    if (seq !== sfxLoadSeq) return;
+                    sfxChoice = choice;
+                    var bundle = SFX_BUNDLES[choice.variant];
+                    sfxAbort = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+                    var fetchOpts = sfxAbort ? { signal: sfxAbort.signal } : undefined;
+                    var pair = await Promise.all([fetch(bundle, fetchOpts), getPassphrase()]);
+                    if (seq !== sfxLoadSeq) return;
                     var res = pair[0], passphrase = pair[1];
                     if (!res.ok) throw new Error('HTTP ' + res.status);
                     var plain = await decryptBundle(await res.arrayBuffer(), passphrase);
+                    if (seq !== sfxLoadSeq) return;
                     if (sfxBlobUrl) URL.revokeObjectURL(sfxBlobUrl);
                     sfxBlobUrl = URL.createObjectURL(new Blob([plain], { type: 'video/mp4' }));
+                    if (sfxQualityNote) sfxQualityNote.hidden = choice.variant !== 'light';
                     sfxVideo.src = sfxBlobUrl;
                     sfxVideo.hidden = false;
                     if (sfxPlaceholder) sfxPlaceholder.hidden = true;
                     sfxVideo.load();
-                    var p = sfxVideo.play();
-                    if (p && typeof p.catch === 'function') p.catch(function () {});
+                    /* Never call play() here: sound must not start without
+                       a click, and the native controls handle playback. */
                 } catch (err) {
+                    if (seq !== sfxLoadSeq) return;
+                    sfxFailed = true;
                     var detail = err && err.message ? err.message : 'unknown error';
-                    if (sfxStatus) sfxStatus.textContent = 'Press play to try again.';
-                    showSfxError('The video could not be loaded (' + detail + '). Check your connection and reload the page.');
+                    if (sfxQualityNote) sfxQualityNote.hidden = true;
+                    if (sfxStatus) sfxStatus.textContent = 'The video could not be loaded.';
+                    if (sfxRetryBtn) sfxRetryBtn.hidden = false;
+                    showSfxError('The video could not be loaded (' + detail + '). Check your connection and try again.');
                 } finally {
-                    sfxLoading = false;
-                    if (sfxPlayBtn) sfxPlayBtn.disabled = false;
-                    if (sfxPlayLabel) sfxPlayLabel.textContent = 'Play video';
+                    if (seq === sfxLoadSeq) {
+                        sfxLoading = false;
+                        sfxAbort = null;
+                    }
                 }
             }
-            if (sfxPlayBtn && sfxVideo) {
-                sfxPlayBtn.addEventListener('click', loadSfxVideo);
+            function autoLoadSfxVideo() {
+                if (sfxAutoTriggered) return;
+                sfxAutoTriggered = true;
+                loadSfxVideo(false);
+            }
+            if (sfxRetryBtn) sfxRetryBtn.addEventListener('click', function () { loadSfxVideo(true); });
+            if (sfxVideo) {
                 sfxVideo.addEventListener('error', function () {
                     if (!sfxVideo.getAttribute('src')) return;
-                    showSfxError('The video could not be played. Check your connection and reload the page.');
+                    sfxFailed = true;
+                    sfxVideo.hidden = true;
+                    if (sfxPlaceholder) sfxPlaceholder.hidden = false;
+                    if (sfxStatus) sfxStatus.textContent = 'The video could not be loaded.';
+                    if (sfxRetryBtn) sfxRetryBtn.hidden = false;
+                    if (sfxQualityNote) sfxQualityNote.hidden = true;
+                    showSfxError('The video could not be played. Check your connection and try again.');
                 });
                 window.addEventListener('pagehide', function () {
+                    sfxLoadSeq++;
+                    if (sfxAbort) { try { sfxAbort.abort(); } catch (e) {} sfxAbort = null; }
                     if (sfxBlobUrl) { URL.revokeObjectURL(sfxBlobUrl); sfxBlobUrl = ''; }
                 });
             }
@@ -1612,15 +1738,31 @@
                         canvasHeight: analyserCanvas ? analyserCanvas.height : 0
                     };
                 },
+                classifyVideoQuality: classifyVideoQuality,
                 sfx: function () {
                     if (!sfxVideo) return null;
+                    var variant = sfxChoice ? sfxChoice.variant : null;
                     return {
-                        bundle: SFX_BUNDLE,
+                        bundle: variant ? SFX_BUNDLES[variant] : '',
+                        fullBundle: SFX_BUNDLES.full,
+                        lightBundle: SFX_BUNDLES.light,
+                        variant: variant,
+                        reason: sfxChoice ? sfxChoice.reason : null,
+                        measuredMbps: sfxChoice ? sfxChoice.mbps : null,
+                        autoTriggered: sfxAutoTriggered,
+                        failed: sfxFailed,
+                        loading: sfxLoading,
+                        qualityNoteVisible: !!(sfxQualityNote && !sfxQualityNote.hidden),
+                        qualityNoteText: sfxQualityNote ? sfxQualityNote.textContent.trim() : '',
+                        statusText: sfxStatus ? sfxStatus.textContent.trim() : '',
+                        retryVisible: !!(sfxRetryBtn && !sfxRetryBtn.hidden),
                         loaded: !!sfxVideo.getAttribute('src'),
                         blob: /^blob:/.test(sfxVideo.src || ''),
                         paused: sfxVideo.paused,
                         currentTime: sfxVideo.currentTime,
                         duration: sfxVideo.duration,
+                        width: sfxVideo.videoWidth,
+                        height: sfxVideo.videoHeight,
                         readyState: sfxVideo.readyState,
                         error: sfxVideo.error ? sfxVideo.error.code : null,
                         placeholderHidden: sfxPlaceholder ? sfxPlaceholder.hidden : null,
@@ -1628,6 +1770,10 @@
                     };
                 }
             };
+
+            /* Auto-load: no click needed. The native player appears when the
+               decrypted blob is ready; sound never starts without a click. */
+            autoLoadSfxVideo();
         })();
     </script>
     <!-- Additive motion layer (2026-12-15): shared quiet interactions. -->
