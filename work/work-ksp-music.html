@@ -113,6 +113,51 @@
         .mixes-intro { color: #a8a294; font-size: 0.9rem; line-height: 1.65; max-width: 46rem; margin: 0 0 1.5rem; }
         .mixes-intro strong { color: #ede6d6; font-weight: 600; }
 
+        /* ---------- Spectrum meter (same look as Affection) ---------- */
+        #playerMeter { width: 420px; margin-left: auto; }
+        @media (max-width: 639px) { #playerMeter { width: 100%; } }
+        .meter-scale {
+            position: relative;
+            height: 9px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9px;
+            line-height: 1;
+            color: #8a6a34;
+            margin-bottom: 3px;
+        }
+        .meter-scale span {
+            position: absolute;
+            transform: translateX(-50%);
+            white-space: nowrap;
+        }
+        .meter-scale span:first-child { transform: none; }
+        .meter-scale span:last-child { transform: translateX(-100%); }
+        #kspAnalyser {
+            display: block;
+            width: 100%;
+            height: 56px;
+            background: #1a1916;
+            border: 1px solid #4a463d;
+        }
+
+        /* ---------- Sound effects video ---------- */
+        .sfx-frame {
+            position: relative; width: 100%; aspect-ratio: 16 / 9;
+            background: #0c0c0b; border: 1px solid #2b2925; overflow: hidden;
+        }
+        .sfx-video { display: block; width: 100%; height: 100%; background: #000; }
+        .sfx-video[hidden], .sfx-placeholder[hidden] { display: none; }
+        .sfx-placeholder {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 0.9rem;
+            padding: 1rem; text-align: center;
+        }
+        .sfx-play-btn { min-width: 9rem; }
+        .sfx-status {
+            margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 0.66rem;
+            letter-spacing: 0.05em; color: #a8a294; line-height: 1.5; max-width: 30rem;
+        }
+
         /* ---------- About-the-format note ---------- */
         .bounce-note {
             display: flex; gap: 0.85rem; align-items: flex-start;
@@ -253,8 +298,8 @@
         </div>
     </noscript>
 
-    <a href="#mixes" class="skip-link" style="position:fixed;top:-60px;left:12px;z-index:2000;padding:10px 16px;background:#e8a33d;color:#0c0c0b;font-family:'IBM Plex Mono',monospace;font-size:13px;border-radius:4px;transition:top .2s ease"
-       onfocus="this.style.top='12px'" onblur="this.style.top='-60px'">Skip to the mixes</a>
+    <a href="#sound-effects" class="skip-link" style="position:fixed;top:-60px;left:12px;z-index:2000;padding:10px 16px;background:#e8a33d;color:#0c0c0b;font-family:'IBM Plex Mono',monospace;font-size:13px;border-radius:4px;transition:top .2s ease"
+       onfocus="this.style.top='12px'" onblur="this.style.top='-60px'">Skip to the sound effects</a>
     <div class="grain-overlay" aria-hidden="true"></div>
 
     <!-- ============ NAV (matches main site) ============ -->
@@ -321,6 +366,39 @@
              style="background: linear-gradient(to bottom, rgba(12,12,11,0) 0%, rgba(12,12,11,0.5) 55%, #0c0c0b 85%);" aria-hidden="true"></div>
     </header>
 
+    <!-- ============ SOUND EFFECTS VIDEO ============ -->
+    <section id="sound-effects" class="pb-20 relative" aria-labelledby="sfxH">
+        <div class="container mx-auto px-6">
+            <div class="max-w-5xl mx-auto">
+                <div class="section-head">
+                    <div class="slate-header px-4 py-2 font-mono text-xs text-vu-amber whitespace-nowrap">SC. 01</div>
+                    <h2 id="sfxH" class="section-title">SOUND EFFECTS</h2>
+                </div>
+
+                <p class="mixes-intro">
+                    Sourced sound effects, recorded Foley and dialogue, a Wwise audio redesign across much of the game, and an original score.
+                </p>
+
+                <div class="sprocket-card overflow-hidden journal-card">
+                    <div class="sprocket-strip"></div>
+                    <div class="p-4 sm:p-6 md:p-8">
+                        <div class="sfx-frame" id="sfxFrame">
+                            <video id="sfxVideo" class="sfx-video" controls playsinline preload="none" hidden aria-label="Kerbal Space Programme sound effects video"></video>
+                            <div class="sfx-placeholder" id="sfxPlaceholder">
+                                <button type="button" id="sfxPlayBtn" class="play-btn sfx-play-btn">
+                                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5 L14 8 L3 14.5 Z"/></svg>
+                                    <span id="sfxPlayLabel">Play video</span>
+                                </button>
+                                <p class="sfx-status" id="sfxStatus" role="status" aria-live="polite">Press play to load the video.</p>
+                            </div>
+                        </div>
+                        <p id="sfxError" class="player-error" role="alert" hidden></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- ============ FULL MIXES PLAYER ============ -->
     <section id="mixes" class="pb-20 relative" aria-labelledby="mixesH">
         <div class="container mx-auto px-6">
@@ -328,6 +406,12 @@
                 <div class="section-head">
                     <div class="slate-header px-4 py-2 font-mono text-xs text-vu-amber whitespace-nowrap">SC. 02</div>
                     <h2 id="mixesH" class="section-title">FULL MIXES</h2>
+                    <div id="playerMeter" aria-hidden="true">
+                        <div class="meter-scale" aria-hidden="true">
+                            <span style="left:0%">20Hz</span><span style="left:30.1%">160</span><span style="left:56.6%">1k</span><span style="left:86.7%">8k</span><span style="left:100%">20kHz</span>
+                        </div>
+                        <canvas id="kspAnalyser" width="840" height="112"></canvas>
+                    </div>
                 </div>
 
                 <p class="mixes-intro">
@@ -475,6 +559,7 @@
             var DELIVERY = LOCAL_TEST
                 ? { mode: 'local-test', bundleBase: LOCAL_TEST_BASE, keyUrl: LOCAL_TEST_BASE + 'key.txt' }
                 : { mode: 'live', bundleBase: R2_BASE + R2_KSP_PREFIX, keyUrl: WORKER_KEY_URL };
+            var SFX_BUNDLE = DELIVERY.bundleBase + 'ksp-sfx-demo.mp4.enc';
             var MIME = { wav: 'audio/wav', mp3: 'audio/mpeg' };
 
             var TRACKS = [
@@ -516,6 +601,14 @@
             var switchBtn = document.getElementById('switchFormatBtn');
             var errorEl = document.getElementById('playerError');
             var recDot = document.getElementById('recDot');
+            var sfxVideo = document.getElementById('sfxVideo');
+            var sfxPlaceholder = document.getElementById('sfxPlaceholder');
+            var sfxPlayBtn = document.getElementById('sfxPlayBtn');
+            var sfxPlayLabel = document.getElementById('sfxPlayLabel');
+            var sfxStatus = document.getElementById('sfxStatus');
+            var sfxError = document.getElementById('sfxError');
+            var sfxBlobUrl = '';
+            var sfxLoading = false;
             if (!elA || !elB || !nowTitle || !seek) return;
 
             /* ---------- Quality decision ----------
@@ -597,6 +690,13 @@
             var audioCtx = null;
             var elGains = null;
             var SWITCH_FADE = 0.08;   // seconds; matches the Affection A/B crossfade
+            var analyserCanvas = document.getElementById('kspAnalyser');
+            var analyser = null;
+            var analyserData = null;
+            var rafId = 0;
+            var floorLeft = 0;
+            var IDLE_FRAMES = 45;     // ~0.75 s of floor frames after silence starts
+            var REDUCED_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
             function track() { return tracks[current]; }
 
@@ -818,22 +918,123 @@
                 if (!Ctx) return false;
                 try {
                     audioCtx = new Ctx();
+                    if (analyserCanvas) {
+                        analyser = audioCtx.createAnalyser();
+                        analyser.fftSize = 2048;
+                        analyser.smoothingTimeConstant = 0.75;
+                        analyserData = new Uint8Array(analyser.frequencyBinCount);
+                    }
                     elGains = new Map();
                     [chA, chB].forEach(function (ch) {
                         var src = audioCtx.createMediaElementSource(ch.el);
                         var g = audioCtx.createGain();
                         g.gain.value = ch === active ? 1 : 0;
                         src.connect(g);
-                        g.connect(audioCtx.destination);
+                        if (analyser) g.connect(analyser); else g.connect(audioCtx.destination);
                         elGains.set(ch.el, g);
                     });
+                    if (analyser) analyser.connect(audioCtx.destination);
+                    if (analyser && !REDUCED_MOTION) startAnalyser();
                     return true;
                 } catch (err) {
                     console.warn('switch crossfade unavailable, using a direct switch:', err);
                     audioCtx = null;
                     elGains = null;
+                    analyser = null;
+                    analyserData = null;
                     return false;
                 }
+            }
+
+            /* ---------- Shared spectrum meter (same look as Affection) ----------
+               Both channel gains feed one AnalyserNode, so the meter always
+               shows whichever format is audible, including during the WAV/MP3
+               crossfade. The loop stops after the display settles once paused,
+               and never runs for visitors who prefer reduced motion. */
+            function binForFreq(f) {
+                var nyquist = audioCtx.sampleRate / 2;
+                return Math.min(analyserData.length - 1, Math.round(f / nyquist * analyserData.length));
+            }
+            function clearAnalyser() {
+                if (!analyserCanvas) return;
+                var c = analyserCanvas.getContext('2d');
+                if (c) c.clearRect(0, 0, analyserCanvas.width, analyserCanvas.height);
+            }
+            function stopAnalyser() {
+                if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+                floorLeft = 0;
+                clearAnalyser();
+            }
+            function drawSpectrum() {
+                rafId = 0;
+                if (!analyserCanvas || !analyser || !analyserData || REDUCED_MOTION) return;
+                var ctx2d = analyserCanvas.getContext('2d');
+                var W = analyserCanvas.width, H = analyserCanvas.height;
+                var dpr = window.devicePixelRatio || 1;
+                var cssW = parseFloat(getComputedStyle(analyserCanvas).width) || W / dpr;
+                var cssH = parseFloat(getComputedStyle(analyserCanvas).height) || H / dpr;
+                var wantW = Math.round(cssW * dpr), wantH = Math.round(cssH * dpr);
+                if (W !== wantW || H !== wantH) { analyserCanvas.width = wantW; analyserCanvas.height = wantH; }
+                var W2 = analyserCanvas.width, H2 = analyserCanvas.height;
+                analyser.getByteFrequencyData(analyserData);
+                ctx2d.clearRect(0, 0, W2, H2);
+
+                var BARS = 48;
+                var bw = W2 / BARS;
+                var fMin = 20, fMax = 20000;
+                var anyAboveFloor = false;
+                for (var i = 0; i < BARS; i++) {
+                    var f0 = fMin * Math.pow(fMax / fMin, i / BARS);
+                    var f1 = fMin * Math.pow(fMax / fMin, (i + 1) / BARS);
+                    var lo = binForFreq(f0);
+                    var hi = Math.max(lo + 1, binForFreq(f1));
+                    var peak = 0;
+                    for (var b = lo; b < Math.min(hi + 1, analyserData.length); b++) {
+                        if (analyserData[b] > peak) peak = analyserData[b];
+                    }
+                    var v = Math.max(0, (peak - 48) / (255 - 48));
+                    var h = v * (H2 - 2);
+                    if (h > 0.5) anyAboveFloor = true;
+                    if (h > 0.5) {
+                        var x = i * bw;
+                        var g = ctx2d.createLinearGradient(0, H2, 0, 0);
+                        g.addColorStop(0, '#5fae9e');
+                        g.addColorStop(0.72, '#e8a33d');
+                        g.addColorStop(0.97, '#c1272d');
+                        ctx2d.fillStyle = g;
+                        ctx2d.fillRect(x + 1, H2 - 1 - h, Math.max(1, bw - 2), h);
+                    }
+                }
+                if (!anyAboveFloor && (active.el.paused || active.el.ended)) {
+                    if (floorLeft === 0) floorLeft = IDLE_FRAMES;
+                    floorLeft--;
+                    if (floorLeft <= 0) { rafId = 0; return; }
+                } else if (anyAboveFloor) {
+                    floorLeft = 0;
+                }
+                rafId = requestAnimationFrame(drawSpectrum);
+            }
+            window.__kspAnalyserFrames = 0;
+            function startAnalyser() {
+                if (!analyser || rafId || REDUCED_MOTION) return;
+                floorLeft = 0;
+                window.__kspAnalyserFrames++;
+                rafId = requestAnimationFrame(drawSpectrum);
+            }
+            function wakeAnalyser() {
+                if (!analyser || REDUCED_MOTION) return;
+                if (!rafId) startAnalyser();
+                else floorLeft = 0;
+            }
+            if (window.matchMedia) {
+                var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+                var onMotionChange = function () {
+                    REDUCED_MOTION = !!motionQuery.matches;
+                    if (REDUCED_MOTION) stopAnalyser();
+                    else if (analyser && active && !active.el.paused && !active.el.ended) wakeAnalyser();
+                };
+                if (typeof motionQuery.addEventListener === 'function') motionQuery.addEventListener('change', onMotionChange);
+                else if (typeof motionQuery.addListener === 'function') motionQuery.addListener(onMotionChange);
             }
 
             function resumeAudio() {
@@ -898,14 +1099,18 @@
                     if (ch !== active) return;
                     ended = false;
                     updateAll();
+                    wakeAnalyser();
                 });
                 el.addEventListener('playing', function () {
                     if (ch !== active) return;
+                    resumeAudio();
+                    wakeAnalyser();
                     updateAll();
                 });
                 el.addEventListener('pause', function () {
                     if (ch !== active) return;
                     updateAll();
+                    wakeAnalyser();
                 });
                 el.addEventListener('timeupdate', function () {
                     if (ch !== active) return;
@@ -919,6 +1124,7 @@
                     if (ch !== active) return;
                     ended = true;
                     updateAll();
+                    wakeAnalyser();
                 });
                 el.addEventListener('error', function () {
                     if (ch.handoff) { failHandoff(ch, 'audio decode error'); return; }
@@ -939,6 +1145,7 @@
                 ch = ch || active;
                 if (ensureGraph()) {
                     resumeAudio();
+                    wakeAnalyser();
                     if (ch === active) setActiveGains();
                 }
                 var p = ch.el.play();
@@ -1000,6 +1207,7 @@
                 active = chA;
                 idle = chB;
                 setActiveGains();
+                wakeAnalyser();
                 updateAll();
                 if (shouldPlay) loadCurrent(0, true);
             }
@@ -1157,6 +1365,7 @@
                     var graph = ensureGraph();
                     if (graph && audioCtx && elGains && elGains.has(from.el) && elGains.has(target.el)) {
                         resumeAudio();
+                        wakeAnalyser();
                         var now = audioCtx.currentTime;
                         var fade = SWITCH_FADE;
                         var gFrom = elGains.get(from.el).gain;
@@ -1201,6 +1410,65 @@
                 updateAll();
             }
 
+            /* ---------- Sound effects video (encrypted R2 bundle) ---------- */
+            function showSfxError(msg) {
+                if (!sfxError) return;
+                sfxError.textContent = msg;
+                sfxError.hidden = false;
+            }
+            function clearSfxError() {
+                if (!sfxError) return;
+                sfxError.textContent = '';
+                sfxError.hidden = true;
+            }
+            async function loadSfxVideo() {
+                if (!sfxVideo || sfxLoading) return;
+                if (sfxVideo.getAttribute('src')) {
+                    if (sfxVideo.paused) {
+                        var p0 = sfxVideo.play();
+                        if (p0 && typeof p0.catch === 'function') p0.catch(function () {});
+                    }
+                    return;
+                }
+                sfxLoading = true;
+                clearSfxError();
+                if (sfxPlayBtn) sfxPlayBtn.disabled = true;
+                if (sfxPlayLabel) sfxPlayLabel.textContent = 'Loading…';
+                if (sfxStatus) sfxStatus.textContent = 'Loading the video…';
+                try {
+                    var pair = await Promise.all([fetch(SFX_BUNDLE), getPassphrase()]);
+                    var res = pair[0], passphrase = pair[1];
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    var plain = await decryptBundle(await res.arrayBuffer(), passphrase);
+                    if (sfxBlobUrl) URL.revokeObjectURL(sfxBlobUrl);
+                    sfxBlobUrl = URL.createObjectURL(new Blob([plain], { type: 'video/mp4' }));
+                    sfxVideo.src = sfxBlobUrl;
+                    sfxVideo.hidden = false;
+                    if (sfxPlaceholder) sfxPlaceholder.hidden = true;
+                    sfxVideo.load();
+                    var p = sfxVideo.play();
+                    if (p && typeof p.catch === 'function') p.catch(function () {});
+                } catch (err) {
+                    var detail = err && err.message ? err.message : 'unknown error';
+                    if (sfxStatus) sfxStatus.textContent = 'Press play to try again.';
+                    showSfxError('The video could not be loaded (' + detail + '). Check your connection and reload the page.');
+                } finally {
+                    sfxLoading = false;
+                    if (sfxPlayBtn) sfxPlayBtn.disabled = false;
+                    if (sfxPlayLabel) sfxPlayLabel.textContent = 'Play video';
+                }
+            }
+            if (sfxPlayBtn && sfxVideo) {
+                sfxPlayBtn.addEventListener('click', loadSfxVideo);
+                sfxVideo.addEventListener('error', function () {
+                    if (!sfxVideo.getAttribute('src')) return;
+                    showSfxError('The video could not be played. Check your connection and reload the page.');
+                });
+                window.addEventListener('pagehide', function () {
+                    if (sfxBlobUrl) { URL.revokeObjectURL(sfxBlobUrl); sfxBlobUrl = ''; }
+                });
+            }
+
             /* ---------- Events ---------- */
             playPauseBtn.addEventListener('click', togglePlay);
 
@@ -1228,7 +1496,8 @@
             seek.addEventListener('pointerdown', function () { scrubbing = true; });
             window.addEventListener('pointerup', function () { scrubbing = false; });
             window.addEventListener('pointercancel', function () { scrubbing = false; });
-            document.addEventListener('pointerdown', function () { if (audioCtx) resumeAudio(); });
+            document.addEventListener('pointerdown', function () { if (audioCtx) { resumeAudio(); wakeAnalyser(); } });
+            document.addEventListener('visibilitychange', function () { if (!document.hidden) wakeAnalyser(); });
             seek.addEventListener('input', function () {
                 var val = Number(seek.value);
                 if (!isFinite(val)) return;
@@ -1331,6 +1600,31 @@
                         otherPaused: idle.el.paused,
                         otherSlot: idle === chA ? 'a' : 'b',
                         audioGraph: !!elGains
+                    };
+                },
+                analyser: function () {
+                    return {
+                        available: !!analyser,
+                        running: !!rafId,
+                        starts: window.__kspAnalyserFrames || 0,
+                        reducedMotion: REDUCED_MOTION,
+                        canvasWidth: analyserCanvas ? analyserCanvas.width : 0,
+                        canvasHeight: analyserCanvas ? analyserCanvas.height : 0
+                    };
+                },
+                sfx: function () {
+                    if (!sfxVideo) return null;
+                    return {
+                        bundle: SFX_BUNDLE,
+                        loaded: !!sfxVideo.getAttribute('src'),
+                        blob: /^blob:/.test(sfxVideo.src || ''),
+                        paused: sfxVideo.paused,
+                        currentTime: sfxVideo.currentTime,
+                        duration: sfxVideo.duration,
+                        readyState: sfxVideo.readyState,
+                        error: sfxVideo.error ? sfxVideo.error.code : null,
+                        placeholderHidden: sfxPlaceholder ? sfxPlaceholder.hidden : null,
+                        videoHidden: sfxVideo.hidden
                     };
                 }
             };
