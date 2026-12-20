@@ -2529,8 +2529,8 @@
                 : reelParam === 'local' ? 'hero-reel.mp4.enc'
                 : decodeURIComponent(reelParam);
             const HLS_MASTER = (reelParam && reelParam !== 'local')
-                ? DEFAULT_REEL_SRC.replace('hero-reel.mp4.enc', 'hls/master.m3u8')
-                : REEL_SRC.replace('hero-reel.mp4.enc', 'hls/master.m3u8');
+                ? DEFAULT_REEL_SRC.replace('hero-reel.mp4.enc', 'hls/v2/master.m3u8')
+                : REEL_SRC.replace('hero-reel.mp4.enc', 'hls/v2/master.m3u8');
             let blobPathTried = false;
 
             // Decrypt a JMPROT01 bundle (magic 8 + version 2 + salt 16 + iv 12

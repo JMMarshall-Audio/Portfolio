@@ -13,7 +13,7 @@
         R2 (hero-reel.mp4.enc), decrypted in memory to a RAM-only blob URL
         with the key from the Worker key service.
       - Lighter copy on a slow or data-saving connection: the existing
-        AES-128 HLS ladder on R2 (hls/master.m3u8, 480p/720p/1080p, audio
+        AES-128 HLS ladder on R2 (hls/v2/master.m3u8, 480p/720p/1080p, audio
         stream-copied in every rendition), played with hls.js (or native HLS
         where supported).
       - Poster: the existing encrypted hero poster
@@ -329,7 +329,7 @@
              (hero-reel.mp4.enc), decrypted in memory with WebCrypto,
              played from a RAM-only blob URL.
            - Lighter copy on a slow or data-saving connection: the existing
-             AES-128 HLS ladder on R2 (hls/master.m3u8), played with hls.js
+             AES-128 HLS ladder on R2 (hls/v2/master.m3u8), played with hls.js
              (or native HLS where supported). Audio is stream-copied in
              every rendition.
            - Poster: existing encrypted hero poster, decrypted in memory.
@@ -358,7 +358,7 @@
                     mode: 'local-test',
                     bundleUrl: LOCAL_TEST_BASE + 'hero-reel.mp4.enc',
                     keyUrl: LOCAL_TEST_BASE + 'key.txt',
-                    hlsMaster: LOCAL_TEST_BASE + 'hls/master.m3u8',
+                    hlsMaster: LOCAL_TEST_BASE + 'hls/v2/master.m3u8',
                     posterUrl: LOCAL_TEST_BASE + 'hero-poster.jpg.enc',
                     probeUrl: LOCAL_TEST_BASE + 'speed-probe.bin'
                 }
@@ -366,7 +366,7 @@
                     mode: 'live',
                     bundleUrl: R2_BASE + 'hero-reel.mp4.enc',
                     keyUrl: WORKER_KEY_URL,
-                    hlsMaster: R2_BASE + 'hls/master.m3u8',
+                    hlsMaster: R2_BASE + 'hls/v2/master.m3u8',
                     posterUrl: '../assets/images/hero-poster.jpg.enc',
                     probeUrl: R2_BASE + 'hero-reel.mp4.enc'
                 };
