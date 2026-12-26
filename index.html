@@ -1091,7 +1091,7 @@
                  the early script at the top of <body> decrypts it to a blob URL
                  and sets it as the poster as soon as the page loads. -->
             <video id="heroVideo" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
-                muted playsinline preload="metadata">
+                muted playsinline preload="metadata" aria-label="Hero reel">
                 <source src="https://pub-c5a47ef904124b74a0eb5c45a11c76ad.r2.dev/hero-reel.mp4.enc" type="video/mp4">
             </video>
             <!-- In-fullscreen loading readout — a twin of the preroll readout.
@@ -1436,14 +1436,14 @@
 
             <!-- Filter bar -->
             <div class="max-w-6xl mx-auto flex flex-wrap gap-2 mb-10" id="filterBar">
-                <button class="filter-btn is-active" data-filter="all">All</button>
-                <button class="filter-btn" data-filter="studio">Studio &amp; Sound Design</button>
-                <button class="filter-btn" data-filter="post">Post Production</button>
-                <button class="filter-btn" data-filter="foley">Foley &amp; ADR</button>
-                <button class="filter-btn" data-filter="music-editing">Music Editing</button>
-                <button class="filter-btn" data-filter="game-sound">Game Sound</button>
-                <button class="filter-btn" data-filter="composition">Composition &amp; Scoring</button>
-                <button class="filter-btn" data-filter="field">Field Recording</button>
+                <button class="filter-btn is-active" data-filter="all" aria-pressed="true">All</button>
+                <button class="filter-btn" data-filter="studio" aria-pressed="false">Studio &amp; Sound Design</button>
+                <button class="filter-btn" data-filter="post" aria-pressed="false">Post Production</button>
+                <button class="filter-btn" data-filter="foley" aria-pressed="false">Foley &amp; ADR</button>
+                <button class="filter-btn" data-filter="music-editing" aria-pressed="false">Music Editing</button>
+                <button class="filter-btn" data-filter="game-sound" aria-pressed="false">Game Sound</button>
+                <button class="filter-btn" data-filter="composition" aria-pressed="false">Composition &amp; Scoring</button>
+                <button class="filter-btn" data-filter="field" aria-pressed="false">Field Recording</button>
             </div>
 
     <!-- Work grid: rendered from work.js (the publication manifest).
@@ -2182,9 +2182,9 @@
                     <!-- Formspree contact form (submitted via fetch so we can show inline success/error states) -->
                     <div>
                         <form id="contactForm" action="https://formspree.io/f/mdaqgqll" method="POST" class="space-y-4">
-                            <input type="text" name="name" placeholder="Your Name" required class="w-full px-4 py-3 bg-stage-black border border-reel-border focus:outline-none focus:border-vu-amber">
-                            <input type="email" name="email" placeholder="Your Email" required class="w-full px-4 py-3 bg-stage-black border border-reel-border focus:outline-none focus:border-vu-amber">
-                            <textarea name="message" placeholder="Your Message" rows="4" required class="w-full px-4 py-3 bg-stage-black border border-reel-border focus:outline-none focus:border-vu-amber"></textarea>
+                            <input type="text" name="name" placeholder="Your Name" aria-label="Your Name" required class="w-full px-4 py-3 bg-stage-black border border-reel-border focus:outline-none focus:border-vu-amber">
+                            <input type="email" name="email" placeholder="Your Email" aria-label="Your Email" required class="w-full px-4 py-3 bg-stage-black border border-reel-border focus:outline-none focus:border-vu-amber">
+                            <textarea name="message" placeholder="Your Message" aria-label="Your Message" rows="4" required class="w-full px-4 py-3 bg-stage-black border border-reel-border focus:outline-none focus:border-vu-amber"></textarea>
                             <button type="submit" class="w-full px-8 py-3 btn-amber">
                                 Send Message
                             </button>
@@ -3138,7 +3138,11 @@
 
             function setActiveUI(index) {
                 currentIndex = index;
-                filterBtns.forEach(b => b.classList.toggle('is-active', Number(b.dataset.index) === index));
+                filterBtns.forEach(b => {
+                    const on = Number(b.dataset.index) === index;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-pressed', String(on));
+                });
                 faderCap.style.left = `${(index / (STEP_COUNT - 1)) * 100}%`;
                 faderTrack.setAttribute('aria-valuenow', String(index));
                 faderTrack.setAttribute('aria-valuetext', filterLabels[index] || '');
@@ -3166,7 +3170,11 @@
                 faderCap.style.left = `${fraction * 100}%`;
                 const liveIndex = Math.round(fraction * (STEP_COUNT - 1));
                 if (liveIndex === currentIndex) return; // cap moved; snapped step unchanged
-                filterBtns.forEach(b => b.classList.toggle('is-active', Number(b.dataset.index) === liveIndex));
+                filterBtns.forEach(b => {
+                    const on = Number(b.dataset.index) === liveIndex;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-pressed', String(on));
+                });
                 faderTrack.setAttribute('aria-valuenow', String(liveIndex));
                 faderTrack.setAttribute('aria-valuetext', filterLabels[liveIndex] || '');
                 applyFilter(liveIndex);
@@ -3212,8 +3220,9 @@
             setActiveUI(0);
         })();
 
-        // Smooth scroll for nav links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        // Smooth scroll for nav links (the skip link keeps default anchor
+        // behaviour so focus moves past the nav to the target section)
+        document.querySelectorAll('a[href^="#"]:not(.skip-link)').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
                 const target = document.querySelector(this.getAttribute('href'));
                 if (target) {
