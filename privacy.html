@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<!--
+    JOSEPH MARSHALL — Privacy note
+    Short plain-language note covering the contact form (Formspree), email,
+    no analytics/tracking, the session-only protected-media key and the
+    third-party services the site loads files from. Drafted as the safe
+    default for checklist question 1; Joseph can confirm or change it.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="color-scheme" content="dark">
+    <title>Privacy Note — Joseph Marshall</title>
+    <meta name="description" content="Privacy note for the portfolio website of Joseph Marshall: contact form, email, no analytics or tracking, protected media and third-party services.">
+    <meta property="og:title" content="Privacy Note — Joseph Marshall">
+    <meta property="og:description" content="How information is handled on the portfolio website of Joseph Marshall.">
+    <meta property="og:type" content="website">
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230c0c0b'/%3E%3Cpath d='M8 34h7l5-14 7 26 6-20 4 8h19' stroke='%23e8a33d' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <link rel="stylesheet" href="assets/css/tailwind.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; background-color: #0c0c0b; }
+        .grain-overlay {
+            position: fixed; inset: 0; z-index: 999; pointer-events: none;
+            opacity: 0.05; mix-blend-mode: overlay;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        .sprocket-card {
+            position: relative;
+            background: #161513;
+            border: 1px solid #2b2925;
+            overflow-wrap: break-word;
+        }
+        .text-tape-cream { color: #ede6d6 !important; }
+        .text-tape-cream-dim { color: #a8a294 !important; }
+        .text-vu-amber { color: #e8a33d !important; }
+        .tap-expand { position: relative; }
+        .tap-expand::after { content: ""; position: absolute; inset: -8px; }
+        .privacy-body p { color: #a8a294; line-height: 1.7; margin: 0 0 1rem; }
+        .privacy-body h2 {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: #e8a33d;
+            margin: 2rem 0 0.6rem;
+        }
+        .privacy-body a { color: #e8a33d; text-decoration: underline; text-underline-offset: 3px; }
+        .privacy-body a:hover { color: #ede6d6; }
+        .privacy-main { padding-top: 9rem; padding-bottom: 5rem; }
+        a:focus-visible, button:focus-visible { outline: 2px solid #e8a33d; outline-offset: 3px; }
+        .skip-link:focus { top: 12px !important; }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            * { transition: none !important; }
+        }
+    </style>
+    <link rel="stylesheet" href="assets/css/motion.css">
+</head>
+<body class="bg-stage-black text-tape-cream font-body">
+
+    <a href="#main" class="skip-link" style="position:fixed;top:-60px;left:12px;z-index:2000;padding:10px 16px;background:#e8a33d;color:#0c0c0b;font-family:'IBM Plex Mono',monospace;font-size:13px;border-radius:4px;transition:top .2s ease"
+       onfocus="this.style.top='12px'" onblur="this.style.top='-60px'">Skip to content</a>
+    <div class="grain-overlay" aria-hidden="true"></div>
+
+    <!-- ============ NAV (matches main site) ============ -->
+    <nav class="fixed top-0 w-full bg-stage-black/95 backdrop-blur-md border-b border-reel-border z-50" aria-label="Primary">
+        <div class="container mx-auto px-6 py-3">
+            <div class="flex justify-between items-center">
+                <a href="index.html" class="font-display text-2xl tracking-wide text-tape-cream">JOSEPH <span class="text-vu-amber">MARSHALL</span></a>
+                <ul class="hidden md:flex space-x-8 font-mono text-xs uppercase tracking-widest">
+                    <li><a href="index.html" class="hover:text-vu-amber transition">Home</a></li>
+                    <li><a href="index.html#work" class="hover:text-vu-amber transition">Work</a></li>
+                    <li><a href="index.html#skills" class="hover:text-vu-amber transition">Skills</a></li>
+                    <li><a href="index.html#education" class="hover:text-vu-amber transition">Education &amp; Qualifications</a></li>
+                    <li><a href="index.html#contact" class="hover:text-vu-amber transition">Contact</a></li>
+                </ul>
+                <span class="md:hidden font-mono text-xs uppercase tracking-widest text-vu-amber">PRIVACY NOTE</span>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main" class="privacy-main">
+        <div class="container mx-auto px-6">
+            <div class="max-w-3xl mx-auto">
+                <nav class="flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-8" aria-label="Breadcrumb">
+                    <a href="index.html" class="hover:text-vu-amber transition"><i class="fas fa-arrow-left mr-2" aria-hidden="true"></i>Back to Home</a>
+                </nav>
+
+                <h1 class="font-display text-4xl sm:text-5xl md:text-6xl tracking-wide mb-4">PRIVACY NOTE</h1>
+                <p class="text-tape-cream-dim leading-relaxed mb-10">
+                    This page explains what happens to information when you use this portfolio website. It is short on purpose.
+                </p>
+
+                <div class="sprocket-card p-6 md:p-8 privacy-body">
+                    <h2>Contact form</h2>
+                    <p>
+                        If you use the contact form, you send your name, your email address and your message.
+                        The form sends these to Formspree (formspree.io), a form-handling service, which passes
+                        the message to my email inbox. I use your details only to reply to you. I do not add
+                        anyone to a mailing list and I do not send marketing.
+                    </p>
+
+                    <h2>Email</h2>
+                    <p>
+                        The email links on this site open your own email app. When you email me, I receive your
+                        email address and your message, and use them only to reply.
+                    </p>
+
+                    <h2>No analytics or tracking</h2>
+                    <p>
+                        This site does not use analytics, advertising or tracking scripts. It does not set
+                        marketing cookies and does not build a profile of you.
+                    </p>
+
+                    <h2>Protected media</h2>
+                    <p>
+                        To play the protected video and audio in your browser, the site stores one key in your
+                        browser's session storage, called <code>jm-media-key</code>. It is used only to decrypt
+                        the media for playback and is cleared when you close the browser tab. It is not a
+                        cookie and is not sent to any third party.
+                    </p>
+
+                    <h2>Third-party services</h2>
+                    <p>
+                        The site loads fonts from Google Fonts, icons from cdnjs (Cloudflare) and media from
+                        Cloudflare R2. Like any web request, these services receive your IP address and the
+                        basic request information needed to send the files. Nothing else is shared with them
+                        by this site.
+                    </p>
+
+                    <h2>Your choices</h2>
+                    <p>
+                        If you have sent me a message or an email, you can ask me to correct or delete it.
+                        Email <a href="mailto:JMMarshall.Audio@proton.me">JMMarshall.Audio@proton.me</a>.
+                    </p>
+
+                    <p class="font-mono text-xs uppercase tracking-widest" style="margin-bottom:0">
+                        Last updated: 26 December 2026
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="py-8 border-t border-reel-border">
+        <div class="container mx-auto px-6 text-center">
+            <div class="mb-4 text-lg">
+                <a href="mailto:JMMarshall.Audio@proton.me" class="tap-expand mx-2 hover:text-vu-amber transition" aria-label="Email Joseph Marshall"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+                <a href="https://www.linkedin.com/in/joseph-marshall-6873b7342/" target="_blank" rel="noopener" class="tap-expand mx-2 hover:text-vu-amber transition" aria-label="Joseph Marshall on LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+            </div>
+            <p class="text-tape-cream-dim text-xs font-mono">© 2026 JOSEPH MARSHALL</p>
+            <p class="text-tape-cream-dim text-xs font-mono max-w-2xl mx-auto mt-3 leading-relaxed" style="opacity:.65">
+                The work shown is an example of what I did on each project. It is not a guarantee that the same result will apply in a different project.
+            </p>
+        </div>
+    </footer>
+</body>
+</html>
