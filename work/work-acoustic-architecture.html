@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<!--
+    JOSEPH MARSHALL — Work Project Page: Acoustic Architecture: A Comprehensive Analysis
+    Companion page to index.html — same design system (stage-black ground,
+    vu-amber accents, Bebas Neue / Inter / IBM Plex Mono, tape/slate theming).
+
+    University coursework essay (2026) for Audio Production and Music
+    Technologies. Shows the title, course, the author's own abstract, the full
+    cleaned essay with every figure, and a download link for the cleaned PDF
+    (../assets/docs/acoustic-architecture.pdf). Student number removed from
+    the PDF; no extra personal details. No third-party embeds or new services.
+    Essay body and PDF are generated from the same cleaned text.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="color-scheme" content="dark">
+    <title>Acoustic Architecture: A Comprehensive Analysis — Essay · Joseph Marshall</title>
+    <meta name="description" content="A university essay by Joseph Marshall on acoustic treatment: standing waves, flutter echo, bass frequencies, four room setups, treatment plans, an appendix with GIK Acoustics products, references and bibliography. Read the full essay or download the PDF.">
+    <meta property="og:title" content="Acoustic Architecture: A Comprehensive Analysis — Essay · Joseph Marshall">
+    <meta property="og:description" content="A university essay on acoustic treatment: standing waves, flutter echo, bass frequencies, four room setups and treatment plans. Read online or download the PDF.">
+    <meta property="og:type" content="article">
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230c0c0b'/%3E%3Cpath d='M8 34h7l5-14 7 26 6-20 4 8h19' stroke='%23e8a33d' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <link rel="stylesheet" href="../assets/css/tailwind.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* ---------- Base (matches main site) ---------- */
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0c0c0b;
+        }
+        .project-hero { padding-top: 9.5rem; padding-bottom: 2.5rem; }
+        .slate-header { border: 1px solid #2b2925; background: #141310; }
+        .hairline { height: 1px; background: #2b2925; }
+        .grain-overlay {
+            position: fixed; inset: 0; z-index: 999; pointer-events: none;
+            opacity: 0.05; mix-blend-mode: overlay;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        .sprocket-card {
+            position: relative;
+            background: #161513;
+            border: 1px solid #2b2925;
+            overflow-wrap: break-word;
+        }
+        .sprocket-strip {
+            width: 100%; height: 14px;
+            background-image: radial-gradient(circle, #0c0c0b 3.5px, transparent 3.6px);
+            background-size: 22px 14px; background-position: 11px center;
+            background-color: #201e1a; background-repeat: repeat-x;
+        }
+        .journal-card { border-left: 3px solid #e8a33d; }
+        .btn-amber { background: #e8a33d; color: #0c0c0b; font-weight: 600; transition: all 0.2s ease; }
+        .btn-amber:hover { box-shadow: 0 0 0 2px #e8a33d, 0 0 22px rgba(232,163,61,0.4); transform: translateY(-1px); }
+        .btn-outline { border: 2px solid #e8a33d; color: #e8a33d; transition: all 0.2s ease; }
+        .btn-outline:hover { background: #e8a33d; color: #0c0c0b; transform: translateY(-1px); }
+        .timecode-display { font-variant-numeric: tabular-nums; letter-spacing: 0.08em; }
+        .rec-dot {
+            display: inline-block; width: 9px; height: 9px; border-radius: 9999px;
+            background: #e8a33d; box-shadow: 0 0 8px 1px rgba(232,163,61,0.55); flex-shrink: 0;
+        }
+        .tap-expand { position: relative; }
+        .tap-expand::after { content: ""; position: absolute; inset: -8px; }
+        .text-tape-cream { color: #ede6d6 !important; }
+        .text-tape-cream-dim { color: #a8a294 !important; }
+        .text-vu-amber { color: #e8a33d !important; }
+        .visually-hidden {
+            position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+        }
+        a:focus-visible, button: focus-visible, input: focus-visible, summary: focus-visible { outline: 2px solid #e8a33d; outline-offset: 3px; }
+        .skip-link:focus { top: 12px !important; }
+
+        /* ---------- Hero ---------- */
+        .essay-hero-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.15rem, 6.4vw, 4.7rem);
+            line-height: 0.98;
+            letter-spacing: 0.02em;
+            margin-bottom: 1rem;
+            overflow-wrap: break-word;
+        }
+        .essay-hero-title .line { display: block; }
+
+        /* ---------- Download buttons ---------- */
+        .download-row { display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: center; }
+        .download-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+            min-height: 3rem; padding: 0.9rem 1.35rem; border-radius: 3px;
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.74rem; font-weight: 600;
+            letter-spacing: 0.11em; text-transform: uppercase; text-align: center; line-height: 1.4;
+        }
+        .download-btn.btn-outline { border-width: 2px; }
+
+        /* ---------- Section headers ---------- */
+        .section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+        .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(1.65rem, 4vw, 2.25rem); letter-spacing: 0.03em; line-height: 1; margin: 0; }
+        .section-intro { color: #a8a294; font-size: 0.9rem; line-height: 1.7; max-width: 48rem; margin: 0 0 1.6rem; }
+        .section-intro strong { color: #ede6d6; font-weight: 600; }
+
+        /* ---------- Abstract ---------- */
+        .abstract-card { padding: clamp(1.25rem, 3vw, 2rem); }
+        .abstract-text {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: clamp(1.04rem, 1.3vw, 1.18rem);
+            line-height: 1.85; color: #ede6d6; margin: 0;
+        }
+        .abstract-meta {
+            margin: 0.9rem 0 0; font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: #a8a294;
+        }
+        .abstract-note { margin: 1.25rem 0 0; color: #a8a294; font-size: 0.9rem; line-height: 1.7; max-width: 48rem; }
+        #abstract, #essay { scroll-margin-top: 4.25rem; }
+
+        /* ---------- Essay layout ---------- */
+        .essay-layout {
+            display: grid; grid-template-columns: 250px minmax(0, 1fr);
+            gap: 2rem; align-items: start;
+        }
+        .essay-toc-wrap { position: sticky; top: 5.75rem; min-width: 0; }
+        .essay-toc {
+            background: #141310; border: 1px solid #2b2925;
+            padding: 1.1rem 1rem 0.9rem;
+            max-height: calc(100vh - 7.25rem); overflow-y: auto;
+        }
+        .essay-toc h2 {
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.66rem; font-weight: 600;
+            letter-spacing: 0.18em; text-transform: uppercase; color: #e8a33d; margin: 0 0 0.65rem;
+        }
+        .essay-toc ol { list-style: none; margin: 0; padding: 0; }
+        .essay-toc li { margin: 0; }
+        .essay-toc li.toc-sub { padding-left: 0.8rem; }
+        .essay-toc a {
+            display: block; padding: 0.32rem 0.2rem 0.32rem 0.55rem;
+            border-left: 2px solid transparent;
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; line-height: 1.45;
+            color: #a8a294; text-decoration: none; transition: color 0.15s ease, border-color 0.15s ease;
+        }
+        .essay-toc a:hover { color: #ede6d6; border-left-color: #e8a33d; }
+        .essay-paper {
+            background: #141310; border: 1px solid #2b2925;
+            padding: clamp(1.15rem, 3.6vw, 2.75rem);
+            min-width: 0;
+        }
+        .essay-body { max-width: 46rem; margin: 0 auto; color: #d9d2c3; font-size: 1rem; line-height: 1.85; overflow-wrap: break-word; }
+        .essay-body > h2:first-child { margin-top: 0; }
+        .essay-body h2 {
+            font-family: 'Bebas Neue', sans-serif; font-size: clamp(1.55rem, 3.2vw, 1.95rem);
+            letter-spacing: 0.035em; line-height: 1.05; color: #ede6d6;
+            margin: 2.6rem 0 0.85rem; padding-bottom: 0.45rem; border-bottom: 1px solid #2b2925;
+            scroll-margin-top: 5.5rem;
+        }
+        .essay-body h3 {
+            font-family: 'Bebas Neue', sans-serif; font-size: clamp(1.28rem, 2.6vw, 1.5rem);
+            letter-spacing: 0.035em; line-height: 1.1; color: #e8a33d;
+            margin: 1.9rem 0 0.6rem; scroll-margin-top: 5.5rem;
+        }
+        .essay-body h4 {
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; font-weight: 600;
+            letter-spacing: 0.07em; text-transform: uppercase; line-height: 1.5; color: #ede6d6;
+            margin: 1.8rem 0 0.55rem; scroll-margin-top: 5.5rem; overflow-wrap: anywhere;
+        }
+        .essay-body p { margin: 0 0 1.05rem; }
+        .essay-list { list-style: disc; padding-left: 1.4rem; margin: 0.25rem 0 1.2rem; color: #a8a294; }
+        .essay-list li { margin-bottom: 0.2rem; }
+        .essay-figure { margin: 1.6rem 0 1.9rem; }
+        .essay-figure-frame { background: #ffffff; border: 1px solid #2b2925; padding: 10px; border-radius: 2px; }
+        .essay-figure-frame img { display: block; width: 100%; height: auto; margin: 0 auto; }
+        .essay-figure--narrow .essay-figure-frame { max-width: 300px; margin: 0 auto; }
+        .essay-figure--med .essay-figure-frame { max-width: 520px; margin: 0 auto; }
+        .essay-figure--wide .essay-figure-frame { max-width: 760px; margin: 0 auto; }
+        .essay-figure--full .essay-figure-frame { max-width: 100%; }
+        .essay-figure figcaption {
+            margin-top: 0.6rem; text-align: center;
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; line-height: 1.55; color: #a8a294;
+        }
+        .essay-refs { font-size: 0.82rem; line-height: 1.65; color: #a8a294; padding-left: 1.75rem; margin: 0.4rem 0 1.3rem; }
+        .essay-refs li { margin-bottom: 0.5rem; padding-left: 0.1rem; overflow-wrap: anywhere; }
+        .essay-refs a { color: #e8a33d; text-decoration: underline; text-underline-offset: 2px; }
+        .essay-refs a:hover { color: #ede6d6; }
+        .essay-credit {
+            margin-top: 2.4rem; padding-top: 1.2rem; border-top: 1px solid #2b2925;
+            font-size: 0.84rem; line-height: 1.7; color: #a8a294;
+        }
+        .essay-credit p { margin: 0 0 0.5rem; }
+        .essay-credit strong { color: #ede6d6; font-weight: 600; }
+        .essay-credit a { color: #e8a33d; text-decoration: underline; text-underline-offset: 3px; }
+        .essay-credit a:hover { color: #ede6d6; }
+
+        @media (max-width: 900px) {
+            .essay-layout { grid-template-columns: minmax(0, 1fr); }
+            .essay-toc-wrap { position: static; }
+            .essay-toc { max-height: none; }
+            .essay-toc ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0.75rem; }
+            .essay-toc li.toc-sub { padding-left: 0.6rem; }
+        }
+        @media (max-width: 520px) {
+            .essay-toc ol { grid-template-columns: minmax(0, 1fr); }
+            .essay-body { font-size: 0.96rem; line-height: 1.8; }
+            .download-btn { width: 100%; }
+            .essay-paper { padding: 1.1rem 0.95rem; }
+            .essay-figure-frame { padding: 6px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .rec-dot { animation: none !important; }
+            * { transition: none !important; }
+        }
+    </style>
+    <link rel="stylesheet" href="../assets/css/motion.css">
+</head>
+<body class="bg-stage-black text-tape-cream font-body">
+
+    <noscript>
+        <div style="max-width:760px;margin:48px auto;padding:24px;border:1px solid #2b2925;background:#161513;color:#ede6d6;font-family:Georgia,serif;line-height:1.6">
+            <p style="font-family:monospace;letter-spacing:.12em;color:#e8a33d;text-transform:uppercase;margin:0 0 10px">JAVASCRIPT IS OFF</p>
+            <p style="margin:0 0 10px">The essay on this page reads fine without JavaScript, and the PDF link works too.</p>
+            <p style="margin:0">Email <a style="color:#e8a33d" href="mailto:JMMarshall.Audio@proton.me">JMMarshall.Audio@proton.me</a> if you would like a copy.</p>
+        </div>
+    </noscript>
+
+    <a href="#main" class="skip-link" style="position:fixed;top:-60px;left:12px;z-index:2000;padding:10px 16px;background:#e8a33d;color:#0c0c0b;font-family:'IBM Plex Mono',monospace;font-size:13px;border-radius:4px;transition:top .2s ease"
+       onfocus="this.style.top='12px'" onblur="this.style.top='-60px'">Skip to content</a>
+    <div class="grain-overlay" aria-hidden="true"></div>
+
+    <!-- ============ NAV (matches main site) ============ -->
+    <nav class="fixed top-0 w-full bg-stage-black/95 backdrop-blur-md border-b border-reel-border z-50" aria-label="Primary">
+        <div class="container mx-auto px-6 py-3">
+            <div class="flex justify-between items-center">
+                <a href="../index.html" class="font-display text-2xl tracking-wide text-tape-cream">JOSEPH <span class="text-vu-amber">MARSHALL</span></a>
+                <ul class="hidden md:flex space-x-8 font-mono text-xs uppercase tracking-widest">
+                    <li><a href="../index.html" class="hover:text-vu-amber transition">Home</a></li>
+                    <li><a href="../index.html#work" class="text-vu-amber" aria-current="page">Work</a></li>
+                    <li><a href="../index.html#skills" class="hover:text-vu-amber transition">Skills</a></li>
+                    <li><a href="../index.html#education" class="hover:text-vu-amber transition">Education &amp; Qualifications</a></li>
+                    <li><a href="../index.html#contact" class="hover:text-vu-amber transition">Contact</a></li>
+                </ul>
+                <span class="md:hidden font-mono text-xs uppercase tracking-widest text-vu-amber">SC. 02 · WORK</span>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main">
+    <!-- ============ PAGE HERO ============ -->
+    <header id="top" class="project-hero relative overflow-hidden">
+        <div class="absolute inset-0 pointer-events-none" aria-hidden="true"
+             style="background:
+                 radial-gradient(ellipse at top left, rgba(232,163,61,0.10) 0%, transparent 50%),
+                 radial-gradient(ellipse at bottom right, rgba(232,163,61,0.08) 0%, transparent 50%);"></div>
+
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="max-w-5xl mx-auto">
+                <nav class="flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-6" aria-label="Breadcrumb">
+                    <a href="../index.html#work" class="hover:text-vu-amber transition"><i class="fas fa-arrow-left mr-2" aria-hidden="true"></i>Back to Work</a>
+                </nav>
+
+                <div class="flex flex-wrap items-center gap-3 mb-4 font-mono text-xs uppercase tracking-widest">
+                    <span class="text-vu-amber">TAPE №016</span>
+                    <span class="px-2 py-0.5 bg-vu-amber/10 text-vu-amber">Research &amp; Writing</span>
+                    <span class="px-2 py-0.5 bg-vu-amber/10 text-vu-amber">University Essay</span>
+                    <span class="text-tape-cream-dim hidden sm:inline">2026 · AUDIO PRODUCTION &amp; MUSIC TECHNOLOGIES</span>
+                    <span class="ml-auto hidden sm:flex items-center gap-2 text-tape-cream-dim">
+                        <span class="rec-dot animate-blink"></span>
+                        <span class="timecode-display text-vu-amber">ESSAY · 20 PP</span>
+                    </span>
+                </div>
+
+                <h1 class="essay-hero-title">
+                    <span class="line">ACOUSTIC ARCHITECTURE:</span>
+                    <span class="line text-vu-amber">A COMPREHENSIVE ANALYSIS</span>
+                </h1>
+                <p class="text-lg md:text-xl text-vu-amber font-mono mb-4">University coursework essay · Audio Production and Music Technologies</p>
+                <p class="text-base md:text-lg text-tape-cream-dim max-w-3xl leading-relaxed mb-8">
+                    A university essay on treating sound in a small room: how standing waves, flutter echo and bass
+                    frequencies behave, four setups for the same 20ft x 10ft x 10ft space, and treatment plans that use
+                    GIK Acoustics products as examples. Written as coursework for my Audio Production and Music
+                    Technologies degree in 2026.
+                </p>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl">
+                    <div class="sprocket-card p-4 journal-card">
+                        <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-1">Type</p>
+                        <p class="font-mono text-sm text-vu-amber">University essay</p>
+                    </div>
+                    <div class="sprocket-card p-4 journal-card">
+                        <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-1">Course</p>
+                        <p class="font-mono text-sm text-vu-amber leading-snug">Audio Production and Music Technologies</p>
+                    </div>
+                    <div class="sprocket-card p-4 journal-card">
+                        <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-1">Year</p>
+                        <p class="font-mono text-sm text-vu-amber">2026</p>
+                    </div>
+                    <div class="sprocket-card p-4 journal-card">
+                        <p class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim mb-1">PDF</p>
+                        <p class="font-mono text-sm text-vu-amber">20 pages · 3.1 MB</p>
+                    </div>
+                </div>
+
+                <div class="download-row mt-8">
+                    <a class="download-btn btn-amber" href="../assets/docs/acoustic-architecture.pdf" type="application/pdf" download="Acoustic-Architecture-A-Comprehensive-Analysis.pdf">
+                        <i class="fas fa-file-arrow-down" aria-hidden="true"></i>Download the essay (PDF, 3.1 MB)
+                    </a>
+                    <a class="download-btn btn-outline" href="#essay">
+                        <i class="fas fa-book-open" aria-hidden="true"></i>Read the full essay
+                    </a>
+                </div>
+                <p class="font-mono text-xs text-tape-cream-dim mt-3 leading-relaxed">
+                    Cleaned copy for publication: no student number, all figures, appendix, reference list and bibliography kept.
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============ ABSTRACT ============ -->
+    <section id="abstract" class="py-14 md:py-20 border-t border-reel-border" aria-labelledby="abstract-heading">
+        <div class="container mx-auto px-6 max-w-4xl">
+            <div class="section-head">
+                <span class="slate-header px-3 py-1 font-mono text-xs text-vu-amber">SC. 01</span>
+                <h2 id="abstract-heading" class="section-title">ABSTRACT</h2>
+            </div>
+            <div class="sprocket-card journal-card abstract-card">
+                <p class="abstract-text">Correctly acoustically treating an acoustic space can be challenging, especially for those who require flexibility in their environment. This essay explores how a space with the dimensions 20ft x 10ft x 10ft may behave generally and across multiple applications whilst also providing information on beneficial ways to treat each of them. GIK Acoustics products have been provided as examples of treatment devices that can be used for both a commercial and domestic budget.</p>
+                <p class="abstract-meta">Joseph Marshall · Audio Production and Music Technologies · 2026</p>
+            </div>
+            <p class="abstract-note">
+                This is the abstract from the essay, kept as written. The full essay follows below, or you can
+                <a href="../assets/docs/acoustic-architecture.pdf" class="text-vu-amber underline underline-offset-4 hover:text-tape-cream transition">download the PDF (3.1 MB)</a>.
+            </p>
+        </div>
+    </section>
+
+    <!-- ============ READ THE ESSAY ============ -->
+    <section id="essay" class="pb-20 md:pb-28 border-t border-reel-border" aria-labelledby="essay-heading" style="padding-top:3.5rem">
+        <div class="container mx-auto px-6 max-w-6xl">
+            <div class="section-head">
+                <span class="slate-header px-3 py-1 font-mono text-xs text-vu-amber">SC. 02</span>
+                <h2 id="essay-heading" class="section-title">READ THE FULL ESSAY</h2>
+            </div>
+            <p class="section-intro">
+                The complete essay: acoustic analysis, treatment plans for the four room setups, conclusion,
+                appendix with the GIK Acoustics product comparison, reference list and bibliography. Use the
+                contents list to jump to a section.
+            </p>
+
+            <div class="essay-layout">
+                <aside class="essay-toc-wrap" aria-label="Essay contents">
+                    <nav class="essay-toc" aria-labelledby="toc-heading">
+                        <h2 id="toc-heading">Contents</h2>
+                        <ol>
+<li><a href="#abstract">Abstract</a></li>
+<li><a href="#introduction">Introduction</a></li>
+<li><a href="#acoustic-analysis">Acoustic Analysis</a></li>
+<li class="toc-sub"><a href="#outline">Outline</a></li>
+<li class="toc-sub"><a href="#general-acoustics">General Acoustics</a></li>
+<li class="toc-sub"><a href="#application-specific-acoustics">Application Specific Acoustics</a></li>
+<li><a href="#acoustic-treatment">Acoustic Treatment</a></li>
+<li class="toc-sub"><a href="#general-room-treatment">General Room Treatment</a></li>
+<li class="toc-sub"><a href="#studio-control-room-treatment">Studio Control Room Treatment</a></li>
+<li class="toc-sub"><a href="#live-room-acoustic-treatment">Live Room Acoustic Treatment</a></li>
+<li class="toc-sub"><a href="#home-cinema-acoustic-treatment">Home Cinema Acoustic Treatment</a></li>
+<li class="toc-sub"><a href="#vocal-booth-acoustic-treatment">Vocal Booth Acoustic Treatment</a></li>
+<li><a href="#conclusion">Conclusion</a></li>
+<li><a href="#appendix">Appendix</a></li>
+<li class="toc-sub"><a href="#assumptions-during-acoustical-analysis">Assumptions During Acoustical Analysis</a></li>
+<li><a href="#reference-list">Reference List</a></li>
+<li><a href="#bibliography">Bibliography</a></li>
+                        </ol>
+                    </nav>
+                </aside>
+
+                <div class="essay-paper">
+                    <article class="essay-body" aria-label="Full essay text">
+<h2 id="introduction">Introduction</h2>
+<p>When planning to acoustically treat a room, an imperative first step is to understand the theoretical acoustics of the space to create the best environment for the application(s) intended. This essay aims to explore and analyse both the acoustic behaviour of a room with given dimensions (20ft x 10ft x 10ft) and create treatment plans both for an ideal world with potential use in a commercial environment and a more budget-friendly option to use in a domestic setting. Both parts of this will explore room setups as a general room and concepts of a studio control room, live room, vocal booth, and home/mini cinema, all with the same dimensions.</p>
+<p>Before beginning this study, the difference between acoustic treatment and soundproofing should be made apparent. A common misconception is that they are synonymous, but the two are vastly different. Sound on Sound (SoS) writer Chris Mayes-Wright quotes ‘Andy Munro, acoustic design specialist’ defining it as ‘the science that restores a neutral sound balance’ (1). Simply, it aims to give a room a natural sound and reduces issues such as standing waves and excess reverberations, especially in smaller spaces. On the other hand, Everest and Pohlmann’s Master Handbook of Acoustics (1) (which will now be referred to as MHA) describes soundproofing as using ‘partitions’ to ‘isolate the interior space from exterior noise and to isolate the exterior from the interior sound’ (2), aiming more at preventing sound leakage into and out of a workspace to aid both those within it, avoiding any unwanted noise from interfering with the recording or monitoring, etc., and those in areas nearby by greatly reducing any noise pollution caused. Both are of great importance in their respective disciplines, but this essay will explore acoustic treatment, not soundproofing.</p>
+<h2 id="acoustic-analysis">Acoustic Analysis</h2>
+<h3 id="outline">Outline</h3>
+<p>To begin exploring the acoustics of the room with the aforementioned dimensions, two advantageous steps would be to first visualise the room itself (refer to Fig. 1) and, following this, explore the general acoustics of a room such as this. This can then be developed into investigating how the acoustic properties may change in different setups of this room. The general acoustics I will be exploring are reflection and reverberation, including the presence of standing waves and potential flutter echo in this room. When set up for various applications, it is also crucial to look at the first bounce of any sound waves from fixed sound sources, as treating these points can make a tremendous difference to the acoustic character of the room.</p>
+<figure class="essay-figure essay-figure--narrow"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/fig-1-general-room.png" width="342" height="506" alt="Plan of the room, 20ft by 10ft, with a 200 sqft floor area and a door at the bottom right." loading="lazy" decoding="async"></div><figcaption>Figure 1 – General Room Visualisation.</figcaption></figure>
+<h3 id="general-acoustics">General Acoustics</h3>
+<p>For the initial analysis of these acoustic characteristics, the walls are also assumed to be perfectly flat and, in this sense, reflective, as these reflections are to be thoroughly examined. Before exploring various room setups, it is possible to first discover the properties of any phenomena such as standing waves and flutter echo present in the general space. Another piece of information to note is that, calculated with the ‘GIK Acoustics Acoustic Panel Calculator’ (6), the RT60 (a standard measurement of the reverb time of a sound in a space at a given frequency at 60 dB) is 1.38 seconds before treatment. This is a significant piece of information to be used later, following an exploration of acoustic treatment for this room, for comparison.</p>
+<h4 id="standing-waves">Standing Waves</h4>
+<p>MHA explains standing waves (room modes) through a simple, effective anecdote (3). To paraphrase, a standing wave is created when a sound source ‘radiates sound of a specific frequency’ towards a ‘flat, solid parallel’ wall. The wave will then be reflected towards the opposite wall and, if it is also flat, solid and parallel, and as equidistant from the sound source as the other wall, it will again be reflected towards the first wall, creating a looping cycle. ‘One wave travels to the right and the other to the left.’ These waves begin to interact, ultimately leading to a stationary (standing) wave. This occurrence is only possible when the frequency of the sound gives a wavelength that is half, or any multiple of, the distance between the walls. Figure 2 shows a Bonello graph for the given space, which illustrates the number of room modes per major third. It should be noted that this value begins to increase at an ever-growing rate, with some fluctuation. The overall trend is strongly positive. Within equal temperament, when moving up by an octave the frequency doubles (A4 = 440 Hz, A5 = 880 Hz, A6 = 1760 Hz, etc.), so as you reach higher octaves a greater range of frequencies is covered by a major third and there will be more frequencies that form room modes. This creates a debate about acoustically treating room modes (which will be discussed further), as it could be said that many of these room modes are negligible because the frequencies that create them are out of tune in the Western tuning system. However, often when recording or performing, one may argue, many instruments may not be perfectly in tune and, especially those with higher ranges, may in turn lead to the formation of standing waves. Additionally, if working with non-Western or experimental musical techniques (such as microtones) these frequencies may often be used, so the room modes may become prominent. It is for this reason that it is generally best to combine diffusers with absorbers to truly mitigate this. It is easier to do so when working with fixed sound sources, as the ‘first bounce’ can be the most advantageous treatment point. Again, this will be explored in greater detail later on. (See appendix for a description of the interactions between travelling waves.)</p>
+<figure class="essay-figure essay-figure--full"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/fig-2-bonello-graph.png" width="1486" height="855" alt="Bar chart of the number of room modes per major third, rising from 2 at low frequencies to 367 at the top of the range." loading="lazy" decoding="async"></div><figcaption>Figure 2 – Bonello Graph for dimensions 20ft X 10ft X 10ft.</figcaption></figure>
+<h4 id="flutter-echo">Flutter Echo</h4>
+<p>Flutter echo is another phenomenon that occurs when a sound is produced at any point in a small, narrow room (refer to the appendix for details of the dimensions) when the direction of the sound produced is not perpendicular to the wall’s surface, resulting in many reverberations as the sound continuously reflects against the parallel walls. A good visualisation for flutter echo can be found by slowly lowering a table tennis racquet above a ball bouncing on a surface. The ball represents a sound wave and the racquet and surface below the ball are walls upon which the sound wave is reflecting. As the racquet reaches a point where it is barely above pressing the ball to the surface, the ball will begin to rapidly vibrate, mimicking the visual nature (and somewhat the sound) of a flutter echo for a brief moment. Similar to standing waves, flutter echoes can be highly unpredictable in their audible characteristics, and so should also be mitigated via acoustic treatment wherever possible. This is especially important in the hypothetical space, as it is a somewhat small and narrow room which, with the correct reflective surface and a specific sound quality produced, could easily exhibit flutter echo, which, as can be assumed, is highly undesirable in any acoustic environment.</p>
+<h4 id="bass-frequencies">Bass Frequencies</h4>
+<p>Low-end frequencies will be present in many acoustic settings. The only room setup explored in this essay that may not present bass frequencies is the vocal booth, as most vocal ranges (aside from bass and occasionally alto) will not be low enough to be considered as using bass frequencies; in many songs, the tessitura of the vocals will not be low enough either. Due to their much longer wavelength, low-end frequencies travel great distances before dissipating, so they are generally considered to be omnipresent, meaning they are present across the entire space of the room. It is for this reason that they are generally considered important to treat, as they can reverberate much longer than higher-frequency sounds. A lack of treatment can give an unnatural sound, and when recording it can create issues, as reverberations will be present in the recording, which again can sound atypical.</p>
+<h3 id="application-specific-acoustics">Application Specific Acoustics</h3>
+<p>In light of the general room’s acoustics being understood, it is possible to now explore the acoustics of rooms with different applications before then beginning to treat such rooms. To do this, mock room setups will be used to provide fixed sound sources, which allows for more in-depth acoustical analysis and better treatment. Each has been created to mimic a realistic setup of the respective room.</p>
+<h4 id="studio-control-room">Studio Control Room</h4>
+<p>Figure 1.1 shows a room of the same dimensions, set up to act as a studio control room, visualised with the GIK Acoustics room visualiser tool. Some space has been left across the walls, as certain hardware would be difficult to move if acoustic treatment materials are placed along these walls, which they often are. This room uses a simple stereo speaker setup with various hardware and a mixing desk and preamp of similar dimensions to that of the SSL Duality console, with an overhead monitor and a synth present as well as another external preamp. A room such as this should have as close to a neutral frequency and dynamic response as possible, to provide as near to the true sound being produced by the speakers as possible for mixing and/or mastering. Another important acoustic feature would be the first bounce of any sound produced by the speakers, which is the most effective area to treat and should be taken into account not only for the walls but also for the ceiling and floor. An issue that may arise with this is the visible window present in this visualisation, as it is present in many studios for communication between those in the live room and those in the control room. This area cannot actively be acoustically treated but is an area where a first bounce may occur. In this case, the next bounce can be treated as it would be the most effective, treatable area in this space. MHA introduces the thought-provoking concept of how sound can diffract around the human head. Whilst, in most scenarios, this is impractical to plan for in acoustic treatment in a control room, it can be beneficial as, assuming the head will be positioned to create an equilateral triangle with the two speakers, a common practice for mixing, it can amplify the ability to create a neutral sound. (See appendix for details.)</p>
+<figure class="essay-figure essay-figure--full"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/fig-1-1-studio-control-room-setup.png" width="867" height="534" alt="GIK Acoustics room visualiser render beside a labelled plan of the studio control room setup: mixing desk and preamp, hardware rack, synth, monitors, window and door." loading="lazy" decoding="async"></div><figcaption>Figure 1.1 – Studio Control Room Setup.</figcaption></figure>
+<figure class="essay-figure essay-figure--med"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/fig-4-diffraction-around-human-head.png" width="698" height="475" alt="Diagram of sound approaching a head and diffracting around it, with the wavefronts bending behind the head." loading="lazy" decoding="async"></div><figcaption>Figure 4 – Diffraction around the human head.</figcaption></figure>
+<h4 id="studio-live-room">Studio Live Room</h4>
+<p>Figure 1.2 depicts a version of this space set up as a live room and, whilst compact, contains the general necessities for a room such as this. To explore the acoustics of this area, we can assume the drums and pianos are fixed sound sources that will not move. For the drum kit, the positioning will create strong reverb, which will require strong acoustic treatment to retain a natural sound. As for the pianos, predicting the path of their sound waves is much more difficult, as SoS writer Hugh Robjohns states: ‘The radiation of sound from a grand piano is determined fundamentally by its soundboard, but is complicated by reflections from the floor, lid and ceiling.’ (8) It is then explained how the piano body and lid ‘also significantly affects the radiation pattern towards the middle and upper frequencies’ and ‘the vibrations within the soundboard are not only shaped by the frequency of the vibrating string but, also its position on the soundboard’. This is to be expected of a piano, as it is an incredibly complex instrument mechanically, and all of this makes the piano an incredibly hard instrument to record (which is the context of this article) and to predict acoustically, as the path of the vibrations is incredibly complicated. This is only heightened when one considers the versatility of the piano across most genres of music, where performers will require different acoustic settings due to the nature of the genre. In a situation like this, versatility is always the best option, as it can allow performers to create the atmosphere they desire for recordings; however, this can be explored later when delving into the acoustic treatment of these rooms. Additionally, it grows even more complex when discussing the differences between the acoustic pathway of a grand piano and that of an upright, both of which can be seen in the visualisation. As for the acoustics of an acoustic guitar, it is harder still to predict simply because the guitars are much more likely to move from the area they are kept in, for whatever reason the performers may have, such as communication or instrument placement for recordings. Again, in this case, versatility is the best option, potentially employing portable absorptive panels to produce this.</p>
+<figure class="essay-figure essay-figure--full"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/fig-1-2-live-room-setup.png" width="960" height="525" alt="Room visualiser render beside a labelled plan of the live room setup with drum kit, pianos and acoustic guitars." loading="lazy" decoding="async"></div><figcaption>Figure 1.2 – Live Room Setup.</figcaption></figure>
+<h4 id="home-cinema">Home Cinema</h4>
+<p>Figure 1.3 pictures an arrangement for a 5.1 surround sound home cinema setup using 5 high-frequency speakers and 1 low-frequency speaker (i.e. a subwoofer). It is mostly in this setup that the concept of bass frequencies being omnipresent is significant, due to the presence of a single subwoofer meaning there is little to no freedom for spatial bass frequencies. This, however, is not a great issue, as even with this freedom it would not provide much of an upshot. This is due to the omnipresence of bass frequencies: the human ear cannot decipher where the sound has originated from, as it travels in many directions. However, high frequencies can be more easily produced as spatial audio with the presence of 5 high-frequency drivers and the fact that higher frequencies have a much shorter wavelength means they dissipate over shorter distances, thus making it easier for the human ear to discern their direction. It is for this reason that, in a setup such as this, it is crucial to ensure good bass absorption to prevent the low-end frequencies from becoming overpowering to the listener. Additionally, strong acoustic treatment is crucial in this environment as films go through rigorous phases of audio mixing and mastering for perfect sound quality; hence a high-quality acoustic treatment plan will allow the space to replicate that sound quality as accurately as possible for heightened viewer experience.</p>
+<figure class="essay-figure essay-figure--full"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/fig-1-3-home-cinema-setup.png" width="1005" height="555" alt="Room visualiser render beside a labelled plan of the 5.1 home cinema setup with seats, screen and speakers." loading="lazy" decoding="async"></div><figcaption>Figure 1.3 – Home Cinema Setup.</figcaption></figure>
+<h4 id="vocal-booth">Vocal Booth</h4>
+<p>In Figure 1.4, a vocal booth is depicted again with the same dimensions, containing 4 microphones with the possibility of more being brought in. Not dissimilar from the guitars in the live room setup, the microphones may not always be in the same place (for example, if multiple singers are present). For this reason, it is impractical to try and predict any areas of first bounce, and this is not necessary in a vocal booth as generally the majority of the area will be acoustically treated. One acoustic aspect of this space is that of the vocalists themselves, specifically the frequency at which they will be singing. The New Harvard Dictionary of Music (9) states that a bass singer can reach notes down to an E2 (82.41 Hz) and a soprano up to an A5 (880 Hz), meaning that when exploring treatment options it would be effective to simply treat for this range; however, it is a safer option to cover an area of approximately 65.41 Hz (C2) to 1046.5 Hz (C6), in case any song should demand incredibly high or low notes, and also to ensure any harmonic frequencies are covered when treating the space.</p>
+<figure class="essay-figure essay-figure--full"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/fig-1-4-vocal-booth-setup.png" width="1025" height="536" alt="Room visualiser render beside a labelled plan of the vocal booth setup with four microphones." loading="lazy" decoding="async"></div><figcaption>Figure 1.4 – Vocal Booth Setup.</figcaption></figure>
+<h2 id="acoustic-treatment">Acoustic Treatment</h2>
+<p>The acoustic nature of this space has been explored to a thorough degree across many different usages. It is now practical to plan treatment of this room both generally and across the four applications previously described. For this, GIK Acoustics products will be used as examples of acoustic treatment devices. For more details about the products suggested, refer to the appendix. Aesthetics will not be considered in this plan: purely the acoustic environment is the priority. Discussed earlier was the RT60 of this room, 1.38 seconds before treatment; this is an important figure for comparison with the RT60 after different levels of treatment. GIK Acoustics advises the following percentages of the room’s interior surface area be treated with acoustic panels to reduce the RT60: 10% (minimum), 15% (recommended) and 25% (ideal), with the RT60 being 0.66 s, 0.57 s and 0.44 s respectively. This figure shows how much a relatively small amount of treatment can do, with 10% treatment reducing the RT60 by 53.1745%, 15% by 58.696% and 25% by 68.116%. It is undoubtedly imperative that acoustical environments are treated even if not with the ‘top of the range’ gear. Even if budget is a massive issue in this situation, it could be a strategy to attempt making your own treatment devices, especially diffusers, which can be made out of a block of wood cut into segments at different heights. Also, the flooring can have a large effect, as an absorbent carpet floor can reduce the RT60 whilst reflective wooden flooring can increase it. Generally, unless decided for specific reasons, it is best to use absorbent flooring to reduce the reverberations within the room slightly, making it more manageable for further acoustic treatment.</p>
+<h3 id="general-room-treatment">General Room Treatment</h3>
+<p>For convenience, Figure 1 has been repeated below; figures 1.1 through 1.4 and Figure 4 are also repeated where relevant.</p>
+<figure class="essay-figure essay-figure--narrow"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/fig-1-general-room.png" width="342" height="506" alt="Plan of the room, 20ft by 10ft, with a 200 sqft floor area and a door at the bottom right." loading="lazy" decoding="async"></div><figcaption>Figure 1 – General Room Visualisation.</figcaption></figure>
+<h4 id="standing-waves-and-flutter-echoes">Standing Waves and Flutter Echoes</h4>
+<p>Previously, the concept of standing waves was discussed in the context of their presence in a space such as this, as was that of flutter echoes. The most effective solution for both of these phenomena would be simply removing the presence of parallel walls, as this would completely mitigate any potential for them to occur. MHA suggests ‘splaying walls or other surfaces by a small amount, perhaps 5° or 10°’ to prevent flutter echoes, but this also succeeds in the context of standing waves. Unfortunately, whilst effective, this is not necessarily a simple tactic to employ, as the best results would require construction work to alter the angle of the walls, removing parallelity. Another method that, whilst not always as accurate, is much simpler and more cost-effective would be to use diffusers and/or absorption tiles to prevent both occurrences. A great option would be the GIK Acoustics Evolution PolyFusor Diffusor/Absorber, which acts as an absorbing instrument for lower frequencies whilst diffusing higher frequencies. If, however, buying this is not a possibility, the best results would arise from a mixture of the two: using diffusers such as the GIK Acoustics Versifusor at the point of the first bounce to prevent the formation of standing waves, then scattered absorption panels, like the 242 Acoustic Panel, to reduce the RT60 of the sound produced, giving a more neutral sound which is especially desirable in recording settings.</p>
+<h4 id="bass-frequencies-2">Bass Frequencies</h4>
+<p>Again comes the concept of omnipresent bass frequencies, in this case meaning the placement of bass absorption instruments (bass traps) is not dictated by location. This allows for some strategic placement to be used: by placing bass traps in the corners of our room, they can not only absorb bass frequencies but also help prevent standing waves and flutter echo by providing another reflective surface that is not perpendicular to the opposite walls. For those looking for the best bass trap GIK Acoustics can offer, it could be argued between the Soffit Bass Trap and the Scopus Tuned Membrane Bass Trap [T40]: one (the Soffit) has a much greater frequency range, whilst the other (the Scopus Tuned Membrane Bass Trap [T40]) reaches much lower frequencies across its frequency range. On the other hand, if one is looking for a cheaper option, the 244 is a great option and, whilst not as effective as the more expensive models, it is still incredibly cost-efficient.</p>
+<h3 id="studio-control-room-treatment">Studio Control Room Treatment</h3>
+<p>In the MHA, Everest and Pohlmann suggest using a mixture of acoustical tiles (potentially the 242 Acoustic Panels) and poly cylindrical modules (such as the PolyFusor) to treat this room. (16) The PolyFusor is incredibly effective as a diffusor and an absorber; however, if, for example in a home studio, an audio engineer is searching for a cheaper option, they could pair the 242 Acoustic Panels with the Versifusor, as explored earlier, as a much more budget-friendly option. This can still be an effective pairing to treat a control room, but regardless of what is used, it is pointless without proper placement. The first step in such a situation is always to look at the first bounce and, in a studio, this can be greatly explored with the stereo speakers on both the walls, which the sound waves will strike first, and the roof. One issue that was explored earlier was the window present, which will be an area of the first bounce, so the reflection of sound waves following this must be treated instead. Additionally, the window itself should have multiple (2–3) layers with pockets of air between each layer to prevent any spill between the live room and the control room, which may interfere with recordings. Finally, in spaces left in the corners, bass traps could be placed to, as expected, mitigate overpowering bass reverberations, but also, in this situation, to prevent any sound waves from becoming trapped in the corner spaces. A final point to explore is diffraction off the human head, which was introduced earlier. This concept can be used to the advantage of an acoustic engineer, as they can predict any likely null points or areas of high sound pressure level based on where anyone using the studio is likely to be sat. This can then be used to treat areas of high sound pressure level with absorbers to ensure the environment remains neutral.</p>
+<figure class="essay-figure essay-figure--full"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/fig-1-1-studio-control-room-setup.png" width="867" height="534" alt="GIK Acoustics room visualiser render beside a labelled plan of the studio control room setup: mixing desk and preamp, hardware rack, synth, monitors, window and door." loading="lazy" decoding="async"></div><figcaption>Figure 1.1 – Studio Control Room Setup.</figcaption></figure>
+<h3 id="live-room-acoustic-treatment">Live Room Acoustic Treatment</h3>
+<p>In a live room, the performers may often change what they want the acoustic properties of a piece to be, and thus change their desired acoustic properties for the recording space, where different songs demand different feels or even different artists desire different atmospheres. In this situation it may be beneficial to have some permanent acoustic treatment options, such as bass traps in the corners, especially around the drum kit, and some absorbers scattered around the ceiling, but also to have adjustable options as well. This could include portable absorptive panels (Baffle boards), which ensembles may desire to prevent spill when recording a multi-track. Another option is hinged panels, which can remain closed as a reflective surface or be opened to become an absorptive surface. Options like this give the ensemble and the engineer more freedom when recording to fine-tune the sound of the recording to become as close to the creative vision of the performers. MHA proposes the idea of louvered panels (17) which contain adjustable reflective louvres that can be rotated to reveal more or less of the absorptive material behind. This can create a much higher degree of fine tuning for the sound recorded: instead of being simply open or closed, present or not, these can be adjusted to be open as much or as little as desired, to create the perfect acoustic environment for the performers to record in.</p>
+<figure class="essay-figure essay-figure--full"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/fig-1-2-live-room-setup.png" width="960" height="525" alt="Room visualiser render beside a labelled plan of the live room setup with drum kit, pianos and acoustic guitars." loading="lazy" decoding="async"></div><figcaption>Figure 1.2 – Live Room Setup.</figcaption></figure>
+<h3 id="home-cinema-acoustic-treatment">Home Cinema Acoustic Treatment</h3>
+<p>The acoustic treatment of a home cinema is much different from that of anything yet explored, as instead of being used for recording and producing music, this space is to listen to the music and for it to match what is present on the screen. As with a control room, the sound source in this room will be speakers; however, as opposed to a stereo configuration, it is a 5.1 surround sound setup. In a home cinema, the speakers are not pointed perpendicular to the walls, meaning standing waves are not likely to form. Flutter echoes will also be unlikely to occur, but they are still a possibility, so when looking at acoustic treatment it is best to use generally absorbent treatment methods (for example using 242 Acoustic Panels), as diffraction could ruin the spatial audio of the sound system. Thus, the hardest part would be to find a balance between overly reverberant and completely anechoic, as either end of this spectrum can completely take away from how the sound has been mixed to match the atmosphere of the film.</p>
+<figure class="essay-figure essay-figure--full"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/fig-1-3-home-cinema-setup.png" width="1005" height="555" alt="Room visualiser render beside a labelled plan of the 5.1 home cinema setup with seats, screen and speakers." loading="lazy" decoding="async"></div><figcaption>Figure 1.3 – Home Cinema Setup.</figcaption></figure>
+<h3 id="vocal-booth-acoustic-treatment">Vocal Booth Acoustic Treatment</h3>
+<p>Vocal booths pose an entirely new problem when it comes to acoustic treatment, as whilst the sound should be as dry as possible, it still must sound natural. For this, good practice is to blend diffusers and absorbers as well as some bass traps. As, for a vocal booth, this is a relatively large space, less absorption will be needed as opposed to general vocal booths; however, because of this, it can be difficult to retain a natural sound. Multiple sources (18)(19)(20) state that the ideal level of treatment is from 50% to around 75% for a vocal booth, with this using absorptive panels (such as the 242 Acoustic Panels) to cover, in this case, between 400 and 600 ft² of the total 800 ft² surface area (excluding the floor). As for the other 200 ft², this can be treated with some bass traps but mainly diffusers, as in such a large space for a vocal booth this level of absorption can create an incredibly dry sound lacking in reverb, and if not done correctly it can sound very unnatural. However, the use of diffusers can create an isotropic sound field with a lower sound pressure level via absorbers. Bass traps are also crucial to maintaining a natural sound, as most absorption equipment (that is not aimed towards bass frequencies) will not have frequency ranges that reach low enough to absorb the lowest notes of bass singers. In this situation I would recommend a solely bass-frequency-oriented absorber (something such as the GIK Acoustics Scopus Tuned Membrane Bass Trap (T40), as opposed to something like the Soffit Bass Trap). This will ensure balanced absorption of any frequencies that are on the low end of the frequency spectrum, be they fundamental or resonant frequencies, ensuring a natural sound is maintained.</p>
+<figure class="essay-figure essay-figure--full"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/fig-1-4-vocal-booth-setup.png" width="1025" height="536" alt="Room visualiser render beside a labelled plan of the vocal booth setup with four microphones." loading="lazy" decoding="async"></div><figcaption>Figure 1.4 – Vocal Booth Setup.</figcaption></figure>
+<h2 id="conclusion">Conclusion</h2>
+<p>Simply put, whilst the general acoustics of a room can be explored in detail, it is best to do so with the application of the room in mind and a basic idea of what the room will look like. The same can be said about acoustically treating a room and whether the budget is relatively high or low, GIK Acoustics is one company among many that can cater towards vast demographics. If looking to acoustically treat a room, a good place to start would be to make use of the GIK Acoustics Room Visualiser before contacting them for advice on products that match your budget and situation.</p>
+<h2 id="appendix">Appendix</h2>
+<h3 id="assumptions-during-acoustical-analysis">Assumptions During Acoustical Analysis</h3>
+<p>The following assumptions were made in this analysis:</p>
+<ul class="essay-list"><li>Linear Acoustics</li><li>Isotropic Sound Field</li><li>Homogeneous Medium</li><li>Diffuse Sound Field</li><li>Quasi-Stationary Conditions</li><li>Small Signal Approximation</li><li>Frequency Independence</li><li>Idealized Room Geometry</li></ul>
+<h4 id="linear-acoustics">Linear Acoustics</h4>
+<p>This assumption denotes that, within a given space, the response of any reflective surface is proportional to the amplitude of the sound source. In reality, this is often untrue, especially in areas of high sound pressure level, but in areas of moderate level, this is a fair approximation.</p>
+<h4 id="homogeneous-medium">Homogeneous Medium</h4>
+<p>A homogeneous medium describes the space through which a sound wave is travelling, being at equilibrium in temperature, density, pressure and humidity, all of which can affect the propagation of a sound wave if unequal.</p>
+<h4 id="quasi-stationary-conditions">Quasi-Stationary Conditions</h4>
+<p>Making this assumption is similar to using standard conditions in other scientific fields, where the acoustic properties of a space are assumed to only change a negligible amount at most. This again is done as any large change in this can affect the results of testing and calculations.</p>
+<h4 id="small-signal-approximation">Small Signal Approximation</h4>
+<p>This describes avoiding higher amplitude sounds for testing as these can lead to the presence of non-linear acoustics which can be unpredictable and therefore create an unreliable environment for testing.</p>
+<h4 id="frequency-independence">Frequency Independence</h4>
+<p>Frequency independence assumes the frequency of a sound at a given amplitude does not have an impact on the acoustic properties of the environment and, whilst this is not always entirely true (e.g. bass is often assumed to be omnipresent), for simple and preliminary calculations and analysis it is a fair assumption to make until looking at acoustic treatment.</p>
+<h4 id="interactions-between-travelling-waves-to-form-standing-waves">Interactions Between Travelling Waves to Form Standing Waves</h4>
+<p>Due to the interference between two waves that form a standing wave, the specific result is dependent on the phase of the two travelling waves. Observe Figure 3 (4). When the two travelling waves (blue and red) are in the same phase (top diagram), they create constructive points where the amplitude of each is exaggerated in the resultant standing wave (green), thus forming a standing wave much louder than the initial waves. Consequently, when the two waves are in complementary phases (bottom diagram), this leads to destructive points where the inverted phase cancels out the amplitude of the two travelling waves and thus that of the standing wave. Additionally, at times between these examples, constructive and destructive points may both be present, which form the resultant standing wave. Hence, standing waves can be unpredictable in practical settings, meaning it is incredibly important to suppress their formation as much as possible to keep a natural sound, as this is the main aim in an acoustic setting. Also, by definition, standing waves are fixed in a three-dimensional field, where, whilst they do move in the motion of their wave, they are not propagated within their medium, meaning they are not physically travelling anywhere. This means that areas that are not in the path of the standing wave will hear none of the sound produced (assuming a perfectly reflective surface on either side of the sound source), and therefore, in any area with acoustic applications, this only underlines the need for treatment to prevent (as much as possible) any standing waves from forming, as they would potentially not be heard by performers or picked up by microphones, etc.</p>
+<figure class="essay-figure essay-figure--full"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/fig-3-standing-wave-visualisations.png" width="1357" height="580" alt="Two stacked visualisations: two waves in phase forming a large standing wave above; two waves in complementary phase cancelling out below." loading="lazy" decoding="async"></div><figcaption>Figure 3 – Standing Wave Visualisations.</figcaption></figure>
+<p>Due to the proportionate dimensions of this space, and the flat, parallel walls, standing waves will be common in any position equidistant from parallel walls and should therefore certainly be treated against.</p>
+<h4 id="room-dimensions-for-flutter-echo-to-occur">Room Dimensions for Flutter Echo to Occur</h4>
+<p>For flutter echo to occur, MHA states that ‘if the distance between surfaces is large enough so the time between reflections is outside the Haas fusion zone a flutter echo is created.’ (5) The Haas fusion zone depicts a theoretical area in time (around 25–35 ms) where, when a sound is produced, any reverberations within this zone are perceived as the same sound as that initially produced. It should also be noted that larger spaces exhibit less presence of flutter echo, as the sound decays before it can reverberate many times, and these reverberations will likely be outside the Haas fusion zone. Thus, the reverberations are more likely to be perceived as a general echo rather than a flutter echo. Furthermore, square and rectangular rooms are most likely to produce flutter echo, as they have directly parallel surfaces that will likely be reflecting waves travelling perpendicular to their surface. To work out the bounds of room sizes that may produce flutter echo, theoretically, calculations could be used; however, it is not necessary nor practical, as the occurrence of flutter echo is much more dependent on the nature of the sound and the reflective nature of the walls being correct, more so than standing waves. Thus, a more practical approach would be to use acoustic treatment to prevent this anyway, as it is fairly simple when acoustically treating a room that may exhibit flutter echo, and many treatment methods will do this.</p>
+<h4 id="diffraction-of-sound-around-the-human-head">Diffraction of Sound Around the Human Head</h4>
+<p>MHA states that ‘In general, for the sound of frequency 1 to 6 kHz arriving from the front, head diffraction tends to increase the sound pressure in front and decrease it behind the head. As expected, for lower frequencies, the directional pattern tends to become circular.’ (7) The stated tendencies of sound waves around the human head are accurate and make sense: whilst all sound will reflect around the human head, the bass frequencies, as mentioned earlier, will still act as omnipresent, leaving a null spot of higher-frequency sounds behind the head to the left and right.</p>
+<figure class="essay-figure essay-figure--med"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/fig-4-diffraction-around-human-head.png" width="698" height="475" alt="Diagram of sound approaching a head and diffracting around it, with the wavefronts bending behind the head." loading="lazy" decoding="async"></div><figcaption>Figure 4 – Diffraction around the human head.</figcaption></figure>
+<h4 id="gik-acoustics-product-comparison-list-9">GIK Acoustics Product Comparison List (9)</h4>
+<figure class="essay-figure essay-figure--full"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/gik-product-comparison-list.png" width="1600" height="1230" alt="Table comparing GIK Acoustics products: absorption and diffusion, low-end control, mounting, sizes, fire rating and frequency range." loading="lazy" decoding="async"></div><figcaption>GIK Acoustics product comparison list.</figcaption></figure>
+<h4 id="gik-acoustics-evolution-polyfusor-diffusor-absorber-10">GIK Acoustics Evolution PolyFusor Diffusor/Absorber (10)</h4>
+<p>This product combines the functions of a diffusor and absorber by allowing ‘diffusion [of high frequency waves], while simultaneously allowing lower frequency waves to pass through to the cavity of absorption behind.’ A graph of wave frequency versus absorption coefficient follows. The absorption and diffusion capabilities of this product create a compact and incredibly useful acoustic treatment tool, with one of the best frequency ranges of any GIK product (150 Hz – 20 kHz); however, prices start at £114.50 exc. VAT, which whilst affordable for a commercial studio may be quite out of budget for a small home studio.</p>
+<figure class="essay-figure essay-figure--wide"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/gik-evolution-polyfusor-graph.png" width="998" height="415" alt="Line graph of the PolyFusor absorption coefficient from 50 Hz to 10 kHz, peaking at 100 Hz." loading="lazy" decoding="async"></div><figcaption>Evolution PolyFusor absorption coefficient.</figcaption></figure>
+<h4 id="gik-acoustics-versifusor-11">GIK Acoustics Versifusor (11)</h4>
+<p>The Versifusor is a diffusor aimed at those looking to build a relatively cheap but effective home studio. With a comfortable frequency range of 1 kHz – 5 kHz, but usable between 600 Hz and 7.5 kHz, it is a good budget option for anyone who can’t afford the top of the range but still wishes to maintain the efficiency of GIK products, at £36 exc. VAT.</p>
+<h4 id="gik-acoustics-242-acoustic-panel-12">GIK Acoustics 242 Acoustic Panel (12)</h4>
+<p>A very effective absorber of high frequencies, this panel is a very good budget option for those who again cannot afford the expensive products but still wish to create an effectively treated acoustic space, starting at £49 exc. VAT. A graph of wave frequency versus absorption coefficient follows.</p>
+<figure class="essay-figure essay-figure--wide"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/gik-242-acoustic-panel-graph.png" width="980" height="397" alt="Line graph of the 242 Acoustic Panel absorption coefficient from 40 Hz to 5 kHz." loading="lazy" decoding="async"></div><figcaption>242 Acoustic Panel absorption coefficient.</figcaption></figure>
+<h4 id="gik-acoustics-soffit-bass-trap-13">GIK Acoustics Soffit Bass Trap (13)</h4>
+<p>The Soffit Bass Trap is a high-end piece of equipment priced from £229 exc. VAT that can absorb frequencies as low as 40 Hz up to 20 kHz, peaking in equivalent absorption area between 100 Hz and 200 Hz. A graph of wave frequency versus equivalent absorption area follows.</p>
+<figure class="essay-figure essay-figure--wide"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/gik-soffit-bass-trap-graph.png" width="963" height="343" alt="Line graph of the Soffit Bass Trap equivalent absorption area." loading="lazy" decoding="async"></div><figcaption>Soffit Bass Trap equivalent absorption area.</figcaption></figure>
+<h4 id="gik-acoustics-scopus-tuned-membrane-bass-trap-t40-14">GIK Acoustics Scopus Tuned Membrane Bass Trap (T40) (14)</h4>
+<p>Although it has a much-reduced frequency range compared to the Soffit Bass Trap, the Scopus Tuned Membrane Bass Trap (T40) can absorb frequencies much lower, reaching as low as 30 Hz compared to the Soffit’s 40 Hz, so could definitely have practical applications for those using frequencies as low as this. Additionally, this bass trap is priced much lower than the Soffit at £155 exc. VAT, meaning some may argue it is more efficient to buy this solely as a bass trap and investigate other acoustic absorption instruments for higher frequencies. A graph of wave frequency versus absorption coefficient follows, along with a cross-section of the Bass Trap.</p>
+<figure class="essay-figure essay-figure--wide"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/gik-scopus-t40-graph.png" width="1042" height="366" alt="Line graph of the Scopus Tuned Membrane Bass Trap (T40) absorption coefficient." loading="lazy" decoding="async"></div><figcaption>Scopus Tuned Membrane Bass Trap (T40) absorption coefficient.</figcaption></figure>
+<figure class="essay-figure essay-figure--med"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/gik-scopus-t40-cross-section.png" width="510" height="314" alt="Cutaway diagram of the T40 showing the cloth-covered air-tight cabinet, damping material, resonating membrane panel and sound source." loading="lazy" decoding="async"></div><figcaption>Scopus Tuned Membrane Bass Trap (T40) cross-section.</figcaption></figure>
+<h4 id="gik-acoustics-244-bass-trap-15">GIK Acoustics 244 Bass Trap (15)</h4>
+<p>A much cheaper bass trap option priced from £55 exc. VAT, the 244 Bass Trap is a very effective option in general, especially for those who are looking for a budget option. With a range of 80 Hz to 20 kHz, it can be an incredibly effective absorber of most frequencies but, as expected with a bass trap, particularly the low end. A graph of wave frequency versus absorption coefficient follows.</p>
+<figure class="essay-figure essay-figure--wide"><div class="essay-figure-frame"><img src="../assets/docs/acoustic-architecture/gik-244-bass-trap-graph.png" width="990" height="337" alt="Line graph of the 244 Bass Trap absorption coefficient." loading="lazy" decoding="async"></div><figcaption>244 Bass Trap absorption coefficient.</figcaption></figure>
+<h2 id="reference-list">Reference List</h2>
+<ol class="essay-refs"><li>Mayes-Wright, C. (2009) A Beginner’s Guide To Acoustic Treatment, Sound on Sound. Available at: <a href="https://www.soundonsound.com/sound-advice/beginners-guide-acoustic-treatment">https://www.soundonsound.com/sound-advice/beginners-guide-acoustic-treatment</a> (Accessed: 19 January 2024).</li><li>Everest, F.A. and Pohlmann, K.C. (2022) ‘Chapter 17 - Sound Isolation: Walls, Floors, and Ceilings’, in Master handbook of acoustics. 7th edn. McGraw Hill, p. 337.</li><li>Everest, F.A. and Pohlmann, K.C. (2022) ‘Standing Waves’, in Master handbook of acoustics. 7th edn. McGraw Hill, p. 107.</li><li>Henderson, T. (no date) The Physics Classroom: Standing Wave Maker Interactive, Standing Waves. Available at: <a href="https://www.physicsclassroom.com/PhysicsClassroom/media/interactive/StandingWave/index.html">https://www.physicsclassroom.com/PhysicsClassroom/media/interactive/StandingWave/index.html</a> (Accessed: 28 January 2024).</li><li>Everest, F.A. and Pohlmann, K.C. (2022) ‘Flutter Echo’, in Master handbook of acoustics. 7th edn. McGraw Hill, p. 103.</li><li>How many panels - calculating for acoustics (2019) GIK Acoustics Europe. Available at: <a href="https://gikacoustics.co.uk/acoustic-panels-calculator/">https://gikacoustics.co.uk/acoustic-panels-calculator/</a> (Accessed: 28 January 2024).</li><li>Everest, F.A. and Pohlmann, K.C. (2022) ‘Diffraction around the Human Head’, in Master handbook of acoustics. 7th edn. McGraw Hill, p. 120.</li><li>Robjohns, H. (1999) Recording real pianos, Sound on Sound. Available at: <a href="https://www.soundonsound.com/techniques/recording-real-pianos">https://www.soundonsound.com/techniques/recording-real-pianos</a> (Accessed: 28 January 2024).</li><li>Acoustic panels: Bass traps: Sound diffusers (2023) GIK Acoustics. Available at: <a href="https://www.gikacoustics.com/">https://www.gikacoustics.com/</a> (Accessed: 28 January 2024).</li><li>Evolution polyfusor diffusor / absorber (2022) GIK Acoustics Europe. Available at: <a href="https://gikacoustics.co.uk/product/evolution-polyfusor-diffusor-absorber-bass-trap/">https://gikacoustics.co.uk/product/evolution-polyfusor-diffusor-absorber-bass-trap/</a> (Accessed: 28 January 2024).</li><li>GIK Acoustics Versifusor (2023) GIK Acoustics Europe. Available at: <a href="https://gikacoustics.co.uk/product/gik-acoustics-versifusor/">https://gikacoustics.co.uk/product/gik-acoustics-versifusor/</a> (Accessed: 28 January 2024).</li><li>242 acoustic panel - wall and suspended acoustic panel (2023) GIK Acoustics Europe. Available at: <a href="https://gikacoustics.co.uk/product/gik-acoustics-242-acoustic-panel/">https://gikacoustics.co.uk/product/gik-acoustics-242-acoustic-panel/</a> (Accessed: 28 January 2024).</li><li>GIK Acoustics soffit bass trap (2023) GIK Acoustics Europe. Available at: <a href="https://gikacoustics.co.uk/product/gik-acoustics-soffit-bass-trap/">https://gikacoustics.co.uk/product/gik-acoustics-soffit-bass-trap/</a> (Accessed: 28 January 2024).</li><li>GIK Acoustics Scopus Tuned bass trap (T40) - GIK Acoustics (2022) GIK Acoustics Europe. Available at: <a href="https://gikacoustics.co.uk/product/gik-acoustics-scopus-tuned-bass-trap-t40/">https://gikacoustics.co.uk/product/gik-acoustics-scopus-tuned-bass-trap-t40/</a> (Accessed: 28 January 2024).</li><li>GIK Acoustics - 244 bass trap with FlexRange technology - bass traps (2023) GIK Acoustics Europe. Available at: <a href="https://gikacoustics.co.uk/product/gik-acoustics-244-bass-trap-flexrange-technology/">https://gikacoustics.co.uk/product/gik-acoustics-244-bass-trap-flexrange-technology/</a> (Accessed: 28 January 2024).</li><li>Everest, F.A. and Pohlmann, K.C. (2022) ‘Proposed Room Treatment (Small Studio)’, in Master handbook of acoustics. New York: McGraw Hill, p. 460.</li><li>Everest, F.A. and Pohlmann, K.C. (2022) ‘Louvred Panels’, in Master handbook of acoustics. 7th edn. McGraw Hill, p. 303.</li><li>Salmon, J. (2023) Acoustic panels for vocal booths, Soundproof Cow. Available at: <a href="https://www.soundproofcow.com/acoustic-panels-for-vocal-booths/">https://www.soundproofcow.com/acoustic-panels-for-vocal-booths/</a> (Accessed: 29 January 2024).</li><li>Pack, B. (2020) How to treat vocal booths and live rooms, Sonarworks Blog. Available at: <a href="https://www.sonarworks.com/blog/learn/how-to-treat-vocal-booths-and-live-rooms">https://www.sonarworks.com/blog/learn/how-to-treat-vocal-booths-and-live-rooms</a> (Accessed: 29 January 2024).</li><li>How to acoustically treat a vocal booth (no date) Advanced Acoustics. Available at: <a href="https://advancedacoustics-uk.com/pages/how-to-acoustically-treat-a-vocal-booth">https://advancedacoustics-uk.com/pages/how-to-acoustically-treat-a-vocal-booth</a> (Accessed: 29 January 2024).</li></ol>
+<h2 id="bibliography">Bibliography</h2>
+<ol class="essay-refs"><li>Everest, F.A. and Pohlmann, K.C. (2022b) Master handbook of acoustics. 7th edn. McGraw Hill.</li><li>Professor Farina, D. (2017) Standing waves and harmonics, YouTube. Available at: <a href="https://www.youtube.com/watch?v=0Rfushlee0U">https://www.youtube.com/watch?v=0Rfushlee0U</a> (Accessed: 28 January 2024).</li><li>Andersen, P. (2015) Standing waves, YouTube. Available at: <a href="https://www.youtube.com/watch?v=jz8IIk_bps0">https://www.youtube.com/watch?v=jz8IIk_bps0</a> (Accessed: 28 January 2024).</li></ol>
+
+                        <aside class="essay-credit" aria-label="Credits and download">
+                            <p><strong>Essay:</strong> © Joseph Marshall, 2026. Written as university coursework for Audio Production and Music Technologies.</p>
+                            <p><strong>Figures:</strong> Room visualisations, product comparison table and product graphs from GIK Acoustics; standing wave visualisation from The Physics Classroom. Sources are credited in the essay’s reference list.</p>
+                            <p><strong>PDF:</strong> <a href="../assets/docs/acoustic-architecture.pdf" download="Acoustic-Architecture-A-Comprehensive-Analysis.pdf">Download the cleaned PDF</a> (20 pages, 3.1 MB).</p>
+                        </aside>
+                    </article>
+                </div>
+            </div>
+
+            <div class="download-row mt-10">
+                <a class="download-btn btn-amber" href="../assets/docs/acoustic-architecture.pdf" type="application/pdf" download="Acoustic-Architecture-A-Comprehensive-Analysis.pdf">
+                    <i class="fas fa-file-arrow-down" aria-hidden="true"></i>Download the essay (PDF, 3.1 MB)
+                </a>
+                <a class="download-btn btn-outline" href="../index.html#work">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>Back to Work
+                </a>
+            </div>
+        </div>
+    </section>
+    </main>
+
+    <!-- ============ FOOTER (matches main site) ============ -->
+    <footer class="py-8 border-t border-reel-border">
+        <div class="container mx-auto px-6 text-center">
+            <div class="mb-4 text-lg">
+                <a href="mailto:JMMarshall.Audio@proton.me" class="tap-expand mx-2 hover:text-vu-amber transition" aria-label="Email Joseph Marshall"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+                <a href="https://www.linkedin.com/in/joseph-marshall-6873b7342/" target="_blank" rel="noopener" class="tap-expand mx-2 hover:text-vu-amber transition" aria-label="Joseph Marshall on LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+            </div>
+            <p class="text-tape-cream-dim text-xs font-mono">© 2026 JOSEPH MARSHALL</p>
+            <p class="text-tape-cream-dim text-xs font-mono max-w-2xl mx-auto mt-3 leading-relaxed" style="opacity:.65">
+                The work shown is an example of what I did on this project. It is not a guarantee that the same result will apply in a different project.
+                See the <a href="../privacy.html" class="hover:text-vu-amber transition" style="text-decoration:underline;text-underline-offset:3px">privacy note</a>.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Shared quiet interactions (motion layer). -->
+    <script src="../assets/js/motion.js"></script>
+</body>
+</html>

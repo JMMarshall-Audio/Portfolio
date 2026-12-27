@@ -28,7 +28,7 @@
    Only this flag does.
 
    PROJECT ENTRIES — categories use the homepage filter slugs:
-   studio | post | foley | music-editing | game-sound | composition | field
+   studio | post | foley | music-editing | game-sound | composition | field | writing
    (a project may list more than one category; listings stay in sync)
    ============================================================ */
 
@@ -92,6 +92,16 @@
             media: "video",
             published: true
         },
+        {
+            id: "acoustic-architecture",
+            title: "Acoustic Architecture: A Comprehensive Analysis",
+            tape: "TAPE №016",
+            categories: ["writing"],
+            badge: "Research & Writing · University Essay",
+            teaser: "A university essay on acoustic treatment: standing waves, flutter echo and bass frequencies, four setups for one room, and treatment plans using GIK Acoustics products as examples.",
+            media: "document",
+            published: true
+        },
         // ---------------------------------------------------------------
         // DRAFTS (local preview only; NOT public until approved)
         // Publish: python3 tools/publish-project.py <id>
@@ -149,7 +159,8 @@
         { slug: "music-editing", name: "Music Editing" },
         { slug: "game-sound",    name: "Game Sound" },
         { slug: "composition",  name: "Composition & Scoring" },
-        { slug: "field",        name: "Field Recording" }
+        { slug: "field",        name: "Field Recording" },
+        { slug: "writing",      name: "Research & Writing" }
     ];
 
     /* Per-category Work-in-Progress illustration concepts (all CSS/SVG,
@@ -162,7 +173,8 @@
         "music-editing": "wip-edit",  // a playhead sweeping across a waveform clip
         "game-sound":    "wip-pad",    // a gamepad blinking, sound arcs pulsing out
         composition: "wip-notes",    // notes drifting up a stave
-        field:    "wip-waves"        // a mic on a stand emitting recording waves
+        field:    "wip-waves",       // a mic on a stand emitting recording waves
+        writing:  "wip-essay"        // a lined essay page with an amber pencil
     };
 
     /* ---------------- WIP panel markup ---------------- */
@@ -243,8 +255,8 @@
                 '<div class="' + (tall ? "w-full py-10" : "aspect-video w-full") + ' showcase-media bg-stage-black border-y border-reel-border flex flex-col items-center justify-center gap-2 text-tape-cream-dim">' +
                     (p.art && CARD_ART[p.art] ? CARD_ART[p.art]() :
                         p.media === "audio" && WAVEFORMS[p.id] ? waveformCard(WAVEFORMS[p.id]) :
-                        '<i class="fas ' + (p.media === "video" ? "fa-clapperboard" : "fa-compact-disc") + ' text-3xl"></i>') +
-                    '<a class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim hover:text-vu-amber hover:underline" href="' + href + '" ' + (isDraft ? 'title="Draft preview — local only"' : '') + '>' + (p.media === "video" ? "Watch" : "Listen") + '</a>' +
+                        '<i class="fas ' + (p.media === "video" ? "fa-clapperboard" : p.media === "document" ? "fa-file-lines" : "fa-compact-disc") + ' text-3xl"></i>') +
+                    '<a class="font-mono text-xs uppercase tracking-widest text-tape-cream-dim hover:text-vu-amber hover:underline" href="' + href + '" ' + (isDraft ? 'title="Draft preview — local only"' : '') + '>' + (p.media === "video" ? "Watch" : p.media === "document" ? "Read" : "Listen") + '</a>' +
                 '</div>' +
                 '<div class="sprocket-strip"></div>' +
                 '<div class="p-6">' +
@@ -411,6 +423,13 @@
                 '<circle class="wip-blink" cx="133" cy="108" r="5" fill="#e8a33d"/>' +
                 '<circle cx="120" cy="118" r="5" fill="#e8a33d" opacity=".8"/>' +
                 '<text x="200" y="132" text-anchor="middle" class="wip-mono-text">GAME SOUND</text></svg>',
+
+            "wip-essay":
+                '<svg viewBox="0 0 400 140" class="wip-svg" role="img" aria-label="Lined essay page with an amber pencil illustration">' +
+                '<rect x="150" y="22" width="100" height="104" rx="4" fill="#161513" stroke="#2b2925" stroke-width="2"/>' +
+                '<g fill="#2b2925"><rect x="164" y="40" width="72" height="4" rx="2"/><rect x="164" y="54" width="60" height="4" rx="2"/><rect x="164" y="68" width="72" height="4" rx="2"/><rect x="164" y="82" width="52" height="4" rx="2"/><rect x="164" y="96" width="64" height="4" rx="2"/></g>' +
+                '<g transform="rotate(38 262 70)"><rect x="250" y="22" width="14" height="76" rx="2" fill="#e8a33d"/><path d="M250 98 L257 114 L264 98 Z" fill="#ede6d6"/><rect x="250" y="22" width="14" height="10" rx="2" fill="#c1272d"/></g>' +
+                '<text x="200" y="134" text-anchor="middle" class="wip-mono-text">RESEARCH &amp; WRITING</text></svg>',
 
             "wip-notes":
                 '<svg viewBox="0 0 400 140" class="wip-svg" role="img" aria-label="Musical notes on a stave illustration">' +

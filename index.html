@@ -1409,20 +1409,21 @@
                 <div class="fader-strip flex-1 min-w-[180px]">
                     <div class="fader-scale" aria-hidden="true">
                         <span style="left:0%">&minus;&infin;</span>
-                        <span style="left:14.2857%">&minus;24</span>
-                        <span style="left:28.5714%">&minus;12</span>
-                        <span style="left:42.8571%">&minus;6</span>
-                        <span class="is-unity" style="left:57.1429%">0</span>
-                        <span style="left:71.4286%">+6</span>
-                        <span style="left:85.7143%">+12</span>
+                        <span style="left:12.5%">&minus;30</span>
+                        <span style="left:25%">&minus;24</span>
+                        <span style="left:37.5%">&minus;12</span>
+                        <span class="is-unity" style="left:50%">0</span>
+                        <span style="left:62.5%">+6</span>
+                        <span style="left:75%">+12</span>
+                        <span style="left:87.5%">+18</span>
                         <span style="left:100%">+24</span>
                     </div>
                     <div class="fader-ticks" aria-hidden="true">
                         <span></span><span></span><span></span><span></span>
-                        <span class="is-unity"></span><span></span><span></span><span></span>
+                        <span class="is-unity"></span><span></span><span></span><span></span><span></span>
                     </div>
                     <div class="pattern-fader-track" id="workFaderTrack" role="slider" tabindex="0"
-                        aria-label="Work category scrubber — drag or use arrow keys to browse categories" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" aria-valuetext="All">
+                        aria-label="Work category scrubber — drag or use arrow keys to browse categories" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" aria-valuetext="All">
                         <div class="track-rail"></div>
                         <div class="fader-cap" id="workFaderCap" style="left:0%"></div>
                     </div>
@@ -1431,7 +1432,7 @@
             </div>
 
             <p class="max-w-6xl mx-auto text-tape-cream-dim text-sm mb-8">
-                A collection of projects spanning audio post-production, game audio, composition, recording, and sound design. Filter by category, or drag the fader above like a scrubber to move through the reel.
+                A collection of projects spanning audio post-production, game audio, composition, recording, sound design, and research and writing. Filter by category, or drag the fader above like a scrubber to move through the reel.
             </p>
 
             <!-- Filter bar -->
@@ -1444,6 +1445,7 @@
                 <button class="filter-btn" data-filter="game-sound" aria-pressed="false">Game Sound</button>
                 <button class="filter-btn" data-filter="composition" aria-pressed="false">Composition &amp; Scoring</button>
                 <button class="filter-btn" data-filter="field" aria-pressed="false">Field Recording</button>
+                <button class="filter-btn" data-filter="writing" aria-pressed="false">Research &amp; Writing</button>
             </div>
 
     <!-- Work grid: rendered from work.js (the publication manifest).
@@ -3118,7 +3120,7 @@
             const cards = Array.from(document.querySelectorAll('.showcase-card'));
             if (!faderTrack || !faderCap || !filterBtns.length || !cards.length) return;
 
-            const STEP_COUNT = filterBtns.length; // 8: All + 7 categories
+            const STEP_COUNT = filterBtns.length; // 9: All + 8 categories
             const filterLabels = filterBtns.map(b => b.textContent.trim());
             const filters = filterBtns.map(b => b.dataset.filter);
             let currentIndex = 0;
