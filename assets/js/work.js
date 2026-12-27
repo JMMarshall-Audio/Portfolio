@@ -98,7 +98,7 @@
             tape: "TAPE №016",
             categories: ["writing"],
             badge: "Research & Writing · Undergraduate Coursework",
-            teaser: "Undergraduate coursework essay (University of Chichester, 2024) on acoustic treatment: standing waves, flutter echo and bass frequencies, four setups for one room, and treatment plans using GIK Acoustics products as examples.",
+            teaser: "Undergraduate coursework essay (University of Chichester, 2024) on acoustic treatment: standing waves, flutter echo and bass frequencies, four setups for the same room, and treatment plans that use GIK Acoustics products as examples.",
             media: "document",
             published: true
         },
